@@ -12,7 +12,9 @@
 
 3. **Czyste C i asm** nie mają klas OOP, więc stosujemy **analogiczną organizację do GoF** (te same role, inne środki językowe).
 
-Te reguły obowiązują od pierwszego neuronu i wszystkich kolejnych modułów (`core_c`, `host_cxx`, `cpu_kernels`, `gpu_cuda`, …).
+Te reguły obowiązują **zawsze** — od pierwszego neuronu po MLP, GPU auto-detect, CLI i kolejne pakiety `pl.softai.neuro.*` (`neuron`, `layer`, `mlp`, `cpu`, `gpu`, `host`, `serialize`, …).
+
+Przy każdej nowej zmianie w kodzie: nazwij zastosowany wzorzec GoF (lub analog C/asm) w API / strukturze plików; nie dodawaj flip-flagów.
 
 ---
 
