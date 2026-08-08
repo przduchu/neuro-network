@@ -1,3 +1,26 @@
 # neuro-network
 
-Private project scaffold. Language TBD.
+Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć → uczenie → rozbudowa.
+
+## Dokumentacja (z analizy PDF/RAR)
+
+| Plik | Temat |
+|------|--------|
+| [docs/00-zrodla.md](docs/00-zrodla.md) | Jakie materiały z Downloads zostały przeanalizowane |
+| [docs/01-czym-sa-sieci-neuronowe.md](docs/01-czym-sa-sieci-neuronowe.md) | Na czym polegają sieci neuronowe |
+| [docs/02-zasady.md](docs/02-zasady.md) | Pięć podstaw: węzeł, łączność, propagacja, uczenie, embedding |
+| [docs/03-uczenie-i-rozbudowa.md](docs/03-uczenie-i-rozbudowa.md) | Uczenie i dodawanie funkcjonalności |
+| [docs/04-wybor-jezyka.md](docs/04-wybor-jezyka.md) | Stack mieszany: **C + C++ + asm + CUDA C++** |
+| [docs/05-architektura-modulow.md](docs/05-architektura-modulow.md) | Podział modułów i kontrakty ABI |
+
+## Założenia
+
+- Własne neurony i sieci — od zera.
+- Bez bibliotek implementujących neurony / sieci / autograd (w tym bez cuDNN).
+- GPU-first: **CUDA** na laptopie w LAN z **RTX 4090 16 GB**.
+- Wielomodułowo: **czyste C**, **C++**, **C++/asm**, **CUDA C++** — według potrzeby modułu.
+- Granice między językami przez stabilne **C ABI**.
+
+## Status
+
+Scaffold dokumentacyjny. Następny krok: szkielet CMake + puste moduły + hello-kernel na 4090.
