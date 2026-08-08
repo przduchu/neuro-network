@@ -67,6 +67,29 @@ int pl_softai_neuro_layer_forward(
     float *outputs,
     size_t output_capacity);
 
+pl_softai_neuro_neuron *pl_softai_neuro_layer_neuron_at(
+    pl_softai_neuro_layer *layer,
+    size_t index);
+
+const pl_softai_neuro_neuron *pl_softai_neuro_layer_neuron_at_const(
+    const pl_softai_neuro_layer *layer,
+    size_t index);
+
+/**
+ * Homogeneous layer with injected neuron factory (Strategy/Factory).
+ */
+typedef pl_softai_neuro_neuron *(*pl_softai_neuro_neuron_factory_fn)(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
+pl_softai_neuro_layer *pl_softai_neuro_layer_create_dense(
+    size_t input_count,
+    size_t neuron_count,
+    const float *weights_row_major,
+    const float *biases,
+    pl_softai_neuro_neuron_factory_fn neuron_factory);
+
 #ifdef __cplusplus
 }
 #endif

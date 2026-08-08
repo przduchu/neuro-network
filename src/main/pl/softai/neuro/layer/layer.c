@@ -115,3 +115,23 @@ int pl_softai_neuro_layer_forward(
     }
     return 0;
 }
+
+pl_softai_neuro_neuron *pl_softai_neuro_layer_neuron_at(
+    pl_softai_neuro_layer *layer,
+    size_t index)
+{
+    if (layer == NULL || index >= layer->neuron_count) {
+        return NULL;
+    }
+    return layer->neurons[index];
+}
+
+const pl_softai_neuro_neuron *pl_softai_neuro_layer_neuron_at_const(
+    const pl_softai_neuro_layer *layer,
+    size_t index)
+{
+    if (layer == NULL || index >= layer->neuron_count) {
+        return NULL;
+    }
+    return layer->neurons[index];
+}

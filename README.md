@@ -46,6 +46,11 @@ ctest --test-dir build --output-on-failure
 
 ## Status
 
-Neuron + **warstwa Composite** (`pl.softai.neuro.layer`).  
-Roadmap: [docs/11-roadmap.md](docs/11-roadmap.md).  
-Następny krok (osobny branch): MLP + własny backprop.
+Roadmap domknięty na CPU: neuron → layer → **MLP/backprop** → serialize → aktywacje → **CLI** → **NEON** → **GPU stub/CUDA**.  
+Szczegóły: [docs/11-roadmap.md](docs/11-roadmap.md).
+
+```bash
+# CLI
+./build/neuro_cli train-xor --epochs 3500 --out xor.weights
+./build/neuro_cli infer --weights xor.weights --x 0 1
+```

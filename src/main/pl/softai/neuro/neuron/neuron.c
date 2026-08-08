@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <pl/softai/neuro/cpu/dot.h>
 #include <pl/softai/neuro/neuron/neuron.h>
 
 struct pl_softai_neuro_neuron {
@@ -57,17 +58,14 @@ float pl_softai_neuro_neuron_forward(
     const float *inputs,
     size_t input_count)
 {
-    size_t i;
     float h;
 
     if (neuron == NULL || inputs == NULL || input_count != neuron->input_count) {
         return 0.0f;
     }
 
-    h = neuron->bias;
-    for (i = 0; i < input_count; ++i) {
-        h += neuron->weights[i] * inputs[i];
-    }
+    h = neuron->bias
+        + pl_softai_neuro_cpu_dot(neuron->weights, inputs, input_count);
 
     return neuron->activation.apply(h, neuron->activation.ctx);
 }
@@ -95,5 +93,49 @@ int pl_softai_neuro_neuron_adjust(
         neuron->weights[i] += weight_deltas[i];
     }
     neuron->bias += bias_delta;
+    return 0;
+}
+
+const float *pl_softai_neuro_neuron_weights(const pl_softai_neuro_neuron *neuron)
+{
+    if (neuron == NULL) {
+        return NULL;
+    }
+    return neuron->weights;
+}
+
+float pl_softai_neuro_neuron_bias(const pl_softai_neuro_neuron *neuron)
+{
+    if (neuron == NULL) {
+        return 0.0f;
+    }
+    return neuron->bias;
+}
+
+pl_softai_neuro_activation pl_softai_neuro_neuron_activation(
+    const pl_softai_neuro_neuron *neuron)
+{
+    pl_softai_neuro_activation empty;
+    empty.apply = NULL;
+    empty.derivative = NULL;
+    empty.ctx = NULL;
+    if (neuron == NULL) {
+        return empty;
+    }
+    return neuron->activation;
+}
+
+int pl_softai_neuro_neuron_net(
+    const pl_softai_neuro_neuron *neuron,
+    const float *inputs,
+    size_t input_count,
+    float *out_h)
+{
+    if (neuron == NULL || inputs == NULL || out_h == NULL
+        || input_count != neuron->input_count) {
+        return 1;
+    }
+    *out_h = neuron->bias
+        + pl_softai_neuro_cpu_dot(neuron->weights, inputs, input_count);
     return 0;
 }

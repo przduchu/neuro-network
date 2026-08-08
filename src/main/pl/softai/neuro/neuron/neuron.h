@@ -28,6 +28,16 @@ pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_sigmoid(
     const float *weights,
     float bias);
 
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_tanh(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_relu(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
 /**
  * Create with an injected activation strategy (still no flip-flags).
  */
@@ -58,6 +68,18 @@ int pl_softai_neuro_neuron_adjust(
     pl_softai_neuro_neuron *neuron,
     const float *weight_deltas,
     float bias_delta);
+
+const float *pl_softai_neuro_neuron_weights(const pl_softai_neuro_neuron *neuron);
+float pl_softai_neuro_neuron_bias(const pl_softai_neuro_neuron *neuron);
+pl_softai_neuro_activation pl_softai_neuro_neuron_activation(
+    const pl_softai_neuro_neuron *neuron);
+
+/** Net input h = b + sum w_i x_i (no activation). */
+int pl_softai_neuro_neuron_net(
+    const pl_softai_neuro_neuron *neuron,
+    const float *inputs,
+    size_t input_count,
+    float *out_h);
 
 #ifdef __cplusplus
 }

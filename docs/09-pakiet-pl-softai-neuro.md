@@ -38,9 +38,11 @@ pl.softai.neuro.neuron
 | `pl.softai.neuro.common` | typy, błędy, layout | `src/main/pl/softai/neuro/common/` |
 | `pl.softai.neuro.neuron` | sztuczny neuron, aktywacje, uczenie | `src/main/pl/softai/neuro/neuron/` |
 | `pl.softai.neuro.layer` | warstwa N neuronów (Composite) | `src/main/pl/softai/neuro/layer/` |
-| `pl.softai.neuro.host` | orchestracja, CLI, trening (C++) | `src/main/pl/softai/neuro/host/` |
-| `pl.softai.neuro.cpu` | kernele CPU / asm | `src/main/pl/softai/neuro/cpu/` |
-| `pl.softai.neuro.gpu` | kernele CUDA | `src/main/pl/softai/neuro/gpu/` |
+| `pl.softai.neuro.mlp` | MLP + własny backprop | `src/main/pl/softai/neuro/mlp/` |
+| `pl.softai.neuro.serialize` | zapis/odczyt wag | `src/main/pl/softai/neuro/serialize/` |
+| `pl.softai.neuro.host` | CLI C++ | `src/main/pl/softai/neuro/host/` |
+| `pl.softai.neuro.cpu` | dot scalar / NEON | `src/main/pl/softai/neuro/cpu/` |
+| `pl.softai.neuro.gpu` | CUDA dense forward (lub stub) | `src/main/pl/softai/neuro/gpu/` |
 
 Testy: te same pakiety pod `src/test/pl/softai/neuro/...`.
 

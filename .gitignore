@@ -2,4 +2,5 @@
 cmake-build-*/
 *.o
 *.a
+*.weights
 .DS_Store

@@ -12,6 +12,7 @@ pl_softai_neuro_activation pl_softai_neuro_activation_strategy_step(void)
 {
     pl_softai_neuro_activation strategy;
     strategy.apply = pl_softai_neuro_activation_step;
+    strategy.derivative = NULL; /* non-differentiable */
     strategy.ctx = NULL;
     return strategy;
 }

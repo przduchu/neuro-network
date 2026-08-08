@@ -19,9 +19,11 @@ Root pakietu: **`pl.softai.neuro`**.
 | `pl.softai.neuro.common` | C | typy, błędy, layout | `src/main/pl/softai/neuro/common/` |
 | `pl.softai.neuro.neuron` | C | neuron, aktywacje, uczenie | `src/main/pl/softai/neuro/neuron/` |
 | `pl.softai.neuro.layer` | C | warstwa N neuronów (Composite) | `src/main/pl/softai/neuro/layer/` |
-| `pl.softai.neuro.host` | C++ | CLI, konfiguracja, pętla treningu | `src/main/pl/softai/neuro/host/` |
-| `pl.softai.neuro.cpu` | C/C++ (+ asm) | referencja CPU / SIMD | `src/main/pl/softai/neuro/cpu/` |
-| `pl.softai.neuro.gpu` | CUDA C++ | własne kernele na RTX 4090 | `src/main/pl/softai/neuro/gpu/` |
+| `pl.softai.neuro.mlp` | C | MLP + backprop | `src/main/pl/softai/neuro/mlp/` |
+| `pl.softai.neuro.serialize` | C | wagi plikowe | `src/main/pl/softai/neuro/serialize/` |
+| `pl.softai.neuro.host` | C++ | CLI | `src/main/pl/softai/neuro/host/` |
+| `pl.softai.neuro.cpu` | C (+ NEON) | dot product | `src/main/pl/softai/neuro/cpu/` |
+| `pl.softai.neuro.gpu` | CUDA / stub | dense forward | `src/main/pl/softai/neuro/gpu/` |
 
 ## Kontrakty między językami
 
