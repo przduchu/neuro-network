@@ -27,14 +27,21 @@ target_include_directories(pl_softai_neuro_neuron
 
 target_link_libraries(pl_softai_neuro_neuron PUBLIC m)
 
-add_executable(test_neuron_forward
-    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_forward.c
-)
-target_link_libraries(test_neuron_forward PRIVATE pl_softai_neuro_neuron)
-add_test(NAME neuron_forward COMMAND test_neuron_forward)
+function(nn_add_test name source)
+    add_executable(${name} ${source})
+    target_include_directories(${name} PRIVATE ${NN_TEST_DIR})
+    target_link_libraries(${name} PRIVATE pl_softai_neuro_neuron)
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
 
-add_executable(test_neuron_learn
-    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_learn.c
-)
-target_link_libraries(test_neuron_learn PRIVATE pl_softai_neuro_neuron)
-add_test(NAME neuron_learn COMMAND test_neuron_learn)
+nn_add_test(test_neuron_forward
+    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_forward.c)
+
+nn_add_test(test_neuron_learn_perceptron
+    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_learn_perceptron.c)
+
+nn_add_test(test_neuron_learn_delta
+    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_learn_delta.c)
+
+nn_add_test(test_neuron_learn_command
+    ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_learn_command.c)

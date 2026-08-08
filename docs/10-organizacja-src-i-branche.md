@@ -16,6 +16,18 @@ neuro-network/
 - **`src/main`** — źródła klas / modułów projektu (`.c`, `.h`, później `.cpp`, `.cu`, …) pod `pl/softai/neuro/...`
 - **`src/test`** — źródła testów pod analogicznymi pakietami `pl/softai/neuro/...`
 - Include path produkcyjny: `-I src/main` → `#include <pl/softai/neuro/neuron/neuron.h>`
+- Include path testów: `-I src/test` → np. `#include <pl/softai/neuro/support/test_assert.h>`
+
+Przykład testów uczenia neuronu:
+
+```text
+src/test/pl/softai/neuro/neuron/
+  test_neuron_learn_perceptron.c
+  test_neuron_learn_delta.c
+  test_neuron_learn_command.c
+src/test/pl/softai/neuro/support/
+  test_assert.h
+```
 
 Nie trzymamy już kodu pod `modules/core_c/include` ani `modules/core_c/src`.
 

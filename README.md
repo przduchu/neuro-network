@@ -46,4 +46,5 @@ ctest --test-dir build --output-on-failure
 ## Status
 
 Neuron (forward + uczenie) w `src/main/pl/softai/neuro/neuron/`.  
+Testy uczenia: `src/test/pl/softai/neuro/neuron/test_neuron_learn_*.c`.  
 Następny krok (osobny branch): warstwa N neuronów.
