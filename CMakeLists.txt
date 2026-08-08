@@ -34,6 +34,12 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
         ${NN_MAIN_DIR}/pl/softai/neuro/cpu/dot_neon.c)
 endif()
 
+# GPU GoF: Strategy + Abstract Factory + Facade (always).
+list(APPEND NN_CORE_SOURCES
+    ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_strategy_none.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_factory_auto.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_facade.c)
+
 include(CheckLanguage)
 include(${CMAKE_SOURCE_DIR}/cmake/DetectCudaArch.cmake)
 check_language(CUDA)
@@ -43,12 +49,12 @@ if(CMAKE_CUDA_COMPILER)
     set(NN_HAS_CUDA ON)
     nn_detect_cuda_architectures(NN_CUDA_ARCHITECTURES)
     list(APPEND NN_CORE_SOURCES
-        ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_dense_forward.cu)
-    message(STATUS "CUDA toolkit detected — building real GPU backend")
+        ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_strategy_cuda.cu)
+    message(STATUS "CUDA toolkit detected — linking CUDA Strategy")
 else()
     list(APPEND NN_CORE_SOURCES
-        ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_backend_stub.c)
-    message(STATUS "CUDA toolkit not detected — GPU backend=none (stub); runtime probe reports unavailable")
+        ${NN_MAIN_DIR}/pl/softai/neuro/gpu/gpu_strategy_cuda_absent.c)
+    message(STATUS "CUDA toolkit not detected — CUDA Factory returns NULL; Abstract Factory picks none")
 endif()
 
 add_library(pl_softai_neuro STATIC ${NN_CORE_SOURCES})
@@ -63,7 +69,8 @@ endif()
 add_library(pl_softai_neuro_neuron ALIAS pl_softai_neuro)
 
 add_executable(neuro_cli
-    ${NN_MAIN_DIR}/pl/softai/neuro/host/cli_main.cpp)
+    ${NN_MAIN_DIR}/pl/softai/neuro/host/cli_main.cpp
+    ${NN_MAIN_DIR}/pl/softai/neuro/host/cli_commands.cpp)
 target_link_libraries(neuro_cli PRIVATE pl_softai_neuro)
 
 function(nn_add_test name source)
@@ -93,6 +100,12 @@ nn_add_test(test_dot_neon
     ${NN_TEST_DIR}/pl/softai/neuro/cpu/test_dot_neon.c)
 nn_add_test(test_gpu_backend
     ${NN_TEST_DIR}/pl/softai/neuro/gpu/test_gpu_backend.c)
+nn_add_test(test_gpu_strategy_factory
+    ${NN_TEST_DIR}/pl/softai/neuro/gpu/test_gpu_strategy_factory.c)
+nn_add_test(test_cli_commands
+    ${NN_TEST_DIR}/pl/softai/neuro/host/test_cli_commands.cpp)
+target_sources(test_cli_commands PRIVATE
+    ${NN_MAIN_DIR}/pl/softai/neuro/host/cli_commands.cpp)
 
 add_test(
     NAME test_cli_train_xor

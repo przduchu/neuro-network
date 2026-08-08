@@ -42,7 +42,7 @@ pl.softai.neuro.neuron
 | `pl.softai.neuro.serialize` | zapis/odczyt wag | `src/main/pl/softai/neuro/serialize/` |
 | `pl.softai.neuro.host` | CLI C++ | `src/main/pl/softai/neuro/host/` |
 | `pl.softai.neuro.cpu` | dot scalar / NEON | `src/main/pl/softai/neuro/cpu/` |
-| `pl.softai.neuro.gpu` | CUDA dense forward (lub stub) | `src/main/pl/softai/neuro/gpu/` |
+| `pl.softai.neuro.gpu` | CUDA dense forward (Strategy) lub none | `src/main/pl/softai/neuro/gpu/` |
 
 Testy: te same pakiety pod `src/test/pl/softai/neuro/...`.
 

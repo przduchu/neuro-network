@@ -23,7 +23,7 @@ Root pakietu: **`pl.softai.neuro`**.
 | `pl.softai.neuro.serialize` | C | wagi plikowe | `src/main/pl/softai/neuro/serialize/` |
 | `pl.softai.neuro.host` | C++ | CLI | `src/main/pl/softai/neuro/host/` |
 | `pl.softai.neuro.cpu` | C (+ NEON) | dot product | `src/main/pl/softai/neuro/cpu/` |
-| `pl.softai.neuro.gpu` | CUDA / stub | dense forward | `src/main/pl/softai/neuro/gpu/` |
+| `pl.softai.neuro.gpu` | CUDA / none (Strategy+Factory+Facade) | dense forward | `src/main/pl/softai/neuro/gpu/` |
 
 ## Kontrakty między językami
 

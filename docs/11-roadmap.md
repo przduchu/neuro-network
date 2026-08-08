@@ -21,7 +21,7 @@ Zasady: GoF, zero flip-flagów, `src/main` / `src/test`, osobne branche.
 | mlp xor | `src/test/pl/softai/neuro/mlp/test_mlp_xor.c` |
 | weights | `src/test/pl/softai/neuro/serialize/test_weights_roundtrip.c` |
 | cpu/neon | `src/test/pl/softai/neuro/cpu/test_dot_neon.c` |
-| gpu | `src/test/pl/softai/neuro/gpu/test_gpu_backend.c` |
-| cli | `src/test/pl/softai/neuro/host/test_cli_train_xor.sh` |
+| gpu | `test_gpu_backend.c`, `test_gpu_strategy_factory.c` |
+| cli | `test_cli_commands.cpp`, `test_cli_train_xor.sh` |
 
-Na laptopie z RTX 4090: CMake wykryje `nvcc`, zbuduje `gpu_dense_forward.cu` zamiast stuba (`sm_89`).
+Na laptopie z RTX 4090: CMake wykryje `nvcc`, zbuduje `gpu_strategy_cuda.cu` zamiast `gpu_strategy_cuda_absent.c` (`sm_89`).
