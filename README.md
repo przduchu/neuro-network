@@ -13,6 +13,7 @@ Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć 
 | [docs/04-wybor-jezyka.md](docs/04-wybor-jezyka.md) | Stack mieszany: **C + C++ + asm + CUDA C++** |
 | [docs/05-architektura-modulow.md](docs/05-architektura-modulow.md) | Podział modułów i kontrakty ABI |
 | [docs/06-plan-startu.md](docs/06-plan-startu.md) | **Od czego zaczynamy:** pojedynczy neuron (CPU/C) |
+| [docs/07-zasady-gof-i-flagi.md](docs/07-zasady-gof-i-flagi.md) | **GoF + zero flip-flagów** (w C/asm: analog GoF) |
 
 ## Założenia
 
@@ -22,6 +23,7 @@ Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć 
 - Wielomodułowo: **czyste C**, **C++**, **C++/asm**, **CUDA C++** — według potrzeby modułu.
 - Granice między językami przez stabilne **C ABI**.
 - Start implementacji: **1 neuron, forward na CPU w C**; CUDA dopiero po stabilnym kontrakcie.
+- **Żadnych flip-flagów**; warianty przez **wzorce GoF** (w C/asm — organizacja analogiczna do GoF).
 
 ## Status
 

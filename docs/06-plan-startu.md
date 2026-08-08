@@ -25,13 +25,14 @@ Tak zaczynają też materiały źródłowe projektu (Pfeifer, USM, DHS): najpier
 
 ## Etap 0 — minimalny neuron (teraz)
 
-**Język:** czyste C (CPU).
+**Język:** czyste C (CPU).  
+**Organizacja:** GoF — **Strategy** (aktywacja) + **Factory Method** (tworzenie neuronu). Bez flip-flagów — patrz [07-zasady-gof-i-flagi.md](07-zasady-gof-i-flagi.md).
 
 **Zakres:**
 
-1. Struct / bufor wag + bias.
-2. Funkcja aktywacji na start: próg (McCulloch–Pitts) **albo** sigmoida (wybór przy implementacji; można obie).
-3. `forward`: liczy \(h\) i wyjście.
+1. Struct neuronu: wagi, bias, **wskaźnik strategii aktywacji** (nie enum/flaga).
+2. Osobne strategie aktywacji (np. `nn_act_step`, `nn_act_sigmoid`) — osobne fabryki neuronu, nie `switch` w `forward`.
+3. `forward`: liczy \(h\), woła `activation.apply(h)`.
 4. Prosty test / przykład z ręcznie zadanymi wagami (bez frameworków).
 
 **Poza zakresem etapu 0:** CUDA, asm, wielowarstwowość, cuBLAS, jakiekolwiek gotowe libki NN.
@@ -40,10 +41,10 @@ Tak zaczynają też materiały źródłowe projektu (Pfeifer, USM, DHS): najpier
 
 Kierunek API (C ABI), nazwy robocze:
 
-- inicjalizacja neuronu (liczba wejść, wagi, bias, rodzaj aktywacji),
-- `nn_neuron_forward(neuron, inputs, n) → output`,
+- fabryki: np. `nn_neuron_create_step(...)` / `nn_neuron_create_sigmoid(...)` (albo create + wstrzyknięta strategia),
+- `nn_neuron_forward(neuron, inputs, n) → output` — bez flag trybu,
 - zwolnienie zasobów,
-- (w kroku 2) aktualizacja wag wg reguły uczenia.
+- (w kroku 2) aktualizacja wag jako osobna operacja / Command — nie `if (training)`.
 
 Szczegóły sygnatur ustalamy przy pierwszym kodzie w `modules/core_c/`.
 
