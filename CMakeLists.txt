@@ -24,7 +24,11 @@ set(NN_CORE_SOURCES
     ${NN_MAIN_DIR}/pl/softai/neuro/neuron/learn_delta.c
     ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer.c
     ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_factory.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_compute_cpu.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_compute_gpu.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_compute_factory.c
     ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp_train_sgd.c
     ${NN_MAIN_DIR}/pl/softai/neuro/serialize/weights.c
     ${NN_MAIN_DIR}/pl/softai/neuro/cpu/dot_scalar.c
 )
@@ -62,7 +66,6 @@ target_include_directories(pl_softai_neuro PUBLIC ${NN_MAIN_DIR})
 target_link_libraries(pl_softai_neuro PUBLIC m)
 if(NN_HAS_CUDA)
     set_target_properties(pl_softai_neuro PROPERTIES CUDA_ARCHITECTURES "${NN_CUDA_ARCHITECTURES}")
-    target_compile_definitions(pl_softai_neuro PUBLIC PL_SOFTAI_NEURO_HAS_CUDA=1)
 endif()
 
 # Keep old target name as alias for existing docs/scripts.
@@ -92,8 +95,12 @@ nn_add_test(test_neuron_activations
     ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_activations.c)
 nn_add_test(test_layer_forward
     ${NN_TEST_DIR}/pl/softai/neuro/layer/test_layer_forward.c)
+nn_add_test(test_layer_compute_factory
+    ${NN_TEST_DIR}/pl/softai/neuro/layer/test_layer_compute_factory.c)
 nn_add_test(test_mlp_xor
     ${NN_TEST_DIR}/pl/softai/neuro/mlp/test_mlp_xor.c)
+nn_add_test(test_mlp_train_command
+    ${NN_TEST_DIR}/pl/softai/neuro/mlp/test_mlp_train_command.c)
 nn_add_test(test_weights_roundtrip
     ${NN_TEST_DIR}/pl/softai/neuro/serialize/test_weights_roundtrip.c)
 nn_add_test(test_dot_neon

@@ -9,6 +9,7 @@ extern "C" {
 
 /**
  * Public Facade over GPU Strategy + Abstract Factory (GoF).
+ * dense_forward computes linear nets (Wx+b) only — Activation Strategy is host-side.
  * See docs/12-gpu-auto-detect.md and gpu_strategy.h.
  */
 typedef struct pl_softai_neuro_gpu_device_info {

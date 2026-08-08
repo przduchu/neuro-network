@@ -2,7 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <pl/softai/neuro/layer/layer.h>
 #include <pl/softai/neuro/mlp/mlp.h>
+#include <pl/softai/neuro/neuron/neuron.h>
 #include <pl/softai/neuro/serialize/weights.h>
 #include <pl/softai/neuro/support/test_assert.h>
 
@@ -14,7 +16,7 @@ int main(void)
     const float x[2] = {0.3f, 0.7f};
     float ya = 0.f;
     float yb = 0.f;
-    const char *path = "build/test_roundtrip.weights";
+    const char *path = "test_roundtrip.weights";
 
     a = pl_softai_neuro_mlp_create_sigmoid(sizes, 3, 99U);
     pl_softai_neuro_test_expect("create a", a != NULL);
@@ -34,6 +36,15 @@ int main(void)
     pl_softai_neuro_mlp_forward(a, x, 2, &ya, 1);
     pl_softai_neuro_mlp_forward(b, x, 2, &yb, 1);
     pl_softai_neuro_test_expect_float_near("roundtrip forward", ya, yb, 1e-5f);
+    pl_softai_neuro_test_expect(
+        "restored activation id",
+        strcmp(
+            pl_softai_neuro_neuron_activation(
+                pl_softai_neuro_layer_neuron_at_const(
+                    pl_softai_neuro_mlp_layer_at(b, 0), 0))
+                .id,
+            "sigmoid")
+            == 0);
 
     pl_softai_neuro_mlp_destroy(a);
     pl_softai_neuro_mlp_destroy(b);

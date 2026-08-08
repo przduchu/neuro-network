@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include <pl/softai/neuro/layer/layer.h>
 #include <pl/softai/neuro/neuron/neuron.h>
 #include <pl/softai/neuro/support/test_assert.h>
@@ -142,11 +144,43 @@ static void test_layer_sigmoid_forward(void)
     }
 
     pl_softai_neuro_test_expect(
+        "default compute is cpu",
+        pl_softai_neuro_layer_get_compute(layer) != NULL
+            && strcmp(pl_softai_neuro_layer_get_compute(layer)->id, "cpu") == 0);
+    pl_softai_neuro_test_expect(
         "sigmoid forward rc==0",
         pl_softai_neuro_layer_forward(layer, x, 1, out, 1) == 0);
     pl_softai_neuro_test_expect_float_near("sigmoid layer out", out[0], 0.5f, 1e-6f);
 
     pl_softai_neuro_layer_destroy(layer);
+}
+
+static void test_layer_tanh_relu_factories(void)
+{
+    const float weights[1] = {0.0f};
+    const float biases[1] = {0.0f};
+    const float x[1] = {0.0f};
+    float out[1];
+    pl_softai_neuro_layer *tanh_layer;
+    pl_softai_neuro_layer *relu_layer;
+
+    tanh_layer = pl_softai_neuro_layer_create_tanh(1, 1, weights, biases);
+    relu_layer = pl_softai_neuro_layer_create_relu(1, 1, weights, biases);
+    pl_softai_neuro_test_expect("tanh layer", tanh_layer != NULL);
+    pl_softai_neuro_test_expect("relu layer", relu_layer != NULL);
+    if (tanh_layer == NULL || relu_layer == NULL) {
+        pl_softai_neuro_layer_destroy(tanh_layer);
+        pl_softai_neuro_layer_destroy(relu_layer);
+        return;
+    }
+
+    pl_softai_neuro_layer_forward(tanh_layer, x, 1, out, 1);
+    pl_softai_neuro_test_expect_float_near("tanh(0)", out[0], 0.0f, 1e-6f);
+    pl_softai_neuro_layer_forward(relu_layer, x, 1, out, 1);
+    pl_softai_neuro_test_expect_float_near("relu(0)", out[0], 0.0f, 1e-6f);
+
+    pl_softai_neuro_layer_destroy(tanh_layer);
+    pl_softai_neuro_layer_destroy(relu_layer);
 }
 
 int main(void)
@@ -155,5 +189,6 @@ int main(void)
     test_layer_add_composite();
     test_layer_rejects_invalid();
     test_layer_sigmoid_forward();
+    test_layer_tanh_relu_factories();
     return pl_softai_neuro_test_summary("test_layer_forward");
 }

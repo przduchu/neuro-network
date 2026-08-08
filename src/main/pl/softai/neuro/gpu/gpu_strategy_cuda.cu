@@ -1,5 +1,6 @@
 #include <cuda_runtime.h>
 
+#include <cstddef>
 #include <cstring>
 
 #include <pl/softai/neuro/gpu/gpu_strategy.h>
@@ -7,14 +8,28 @@
 static pl_softai_neuro_gpu_strategy g_cuda_strategy;
 static int g_cuda_ready = 0;
 
-/** Strategy: launch policy derived from compute capability (Factory configures it). */
+/**
+ * LaunchConfig Strategy table (Factory configures at init).
+ * Rows ordered by descending min compute major.
+ */
+typedef struct pl_softai_neuro_cuda_launch_policy {
+    int min_major;
+    int threads;
+} pl_softai_neuro_cuda_launch_policy;
+
+static const pl_softai_neuro_cuda_launch_policy g_launch_policies[] = {
+    {8, 256},
+    {7, 128},
+    {0, 64},
+};
+
 static int launch_threads_for_sm(int compute_major)
 {
-    if (compute_major >= 8) {
-        return 256;
-    }
-    if (compute_major >= 7) {
-        return 128;
+    size_t i;
+    for (i = 0; i < sizeof(g_launch_policies) / sizeof(g_launch_policies[0]); ++i) {
+        if (compute_major >= g_launch_policies[i].min_major) {
+            return g_launch_policies[i].threads;
+        }
     }
     return 64;
 }
@@ -52,13 +67,14 @@ __global__ void dense_forward_kernel(
     if (n >= neuron_count) {
         return;
     }
+    /* Dense linear only — Activation Strategy applied on host (Bridge). */
     float h = biases[n];
     size_t i;
     const float *wrow = weights + n * input_count;
     for (i = 0; i < input_count; ++i) {
         h += wrow[i] * inputs[i];
     }
-    outputs[n] = 1.0f / (1.0f + expf(-h));
+    outputs[n] = h;
 }
 
 static int cuda_dense_forward(

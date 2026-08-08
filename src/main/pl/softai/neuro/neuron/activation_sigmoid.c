@@ -19,6 +19,7 @@ float pl_softai_neuro_activation_deriv_sigmoid(float y, float h, void *ctx)
 pl_softai_neuro_activation pl_softai_neuro_activation_strategy_sigmoid(void)
 {
     pl_softai_neuro_activation strategy;
+    strategy.id = "sigmoid";
     strategy.apply = pl_softai_neuro_activation_sigmoid;
     strategy.derivative = pl_softai_neuro_activation_deriv_sigmoid;
     strategy.ctx = NULL;

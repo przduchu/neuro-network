@@ -2,7 +2,6 @@
 #include <string.h>
 
 #include <pl/softai/neuro/gpu/gpu_backend.h>
-#include <pl/softai/neuro/neuron/activation.h>
 #include <pl/softai/neuro/support/test_assert.h>
 
 int main(void)
@@ -40,13 +39,13 @@ int main(void)
         pl_softai_neuro_test_expect("device_index < 0", info.device_index < 0);
         pl_softai_neuro_test_expect("forward unavailable", rc == 2);
     } else {
+        /* GPU Strategy returns linear net; Activation Strategy stays on host. */
         float href = b[0] + w[0] * x[0] + w[1] * x[1];
-        float yref = pl_softai_neuro_activation_sigmoid(href, NULL);
         pl_softai_neuro_test_expect("backend_id is cuda", strcmp(info.backend_id, "cuda") == 0);
         pl_softai_neuro_test_expect("sm > 0", info.sm > 0);
         pl_softai_neuro_test_expect("threads > 0", info.recommended_threads > 0);
         pl_softai_neuro_test_expect("gpu forward rc==0", rc == 0);
-        pl_softai_neuro_test_expect_float_near("gpu~cpu sigmoid", out, yref, 1e-4f);
+        pl_softai_neuro_test_expect_float_near("gpu~cpu linear", out, href, 1e-4f);
     }
 
     pl_softai_neuro_test_expect(

@@ -7,11 +7,13 @@ struct pl_softai_neuro_layer {
     size_t neuron_capacity;
     size_t neuron_count;
     pl_softai_neuro_neuron **neurons;
+    const pl_softai_neuro_layer_compute *compute;
 };
 
-pl_softai_neuro_layer *pl_softai_neuro_layer_create(
+pl_softai_neuro_layer *pl_softai_neuro_layer_create_with_compute(
     size_t input_count,
-    size_t neuron_capacity)
+    size_t neuron_capacity,
+    const pl_softai_neuro_layer_compute *compute)
 {
     pl_softai_neuro_layer *layer;
 
@@ -34,7 +36,18 @@ pl_softai_neuro_layer *pl_softai_neuro_layer_create(
     layer->input_count = input_count;
     layer->neuron_capacity = neuron_capacity;
     layer->neuron_count = 0U;
+    layer->compute = (compute != NULL)
+        ? compute
+        : pl_softai_neuro_layer_compute_create_cpu();
     return layer;
+}
+
+pl_softai_neuro_layer *pl_softai_neuro_layer_create(
+    size_t input_count,
+    size_t neuron_capacity)
+{
+    return pl_softai_neuro_layer_create_with_compute(
+        input_count, neuron_capacity, NULL);
 }
 
 int pl_softai_neuro_layer_add(
@@ -87,6 +100,15 @@ size_t pl_softai_neuro_layer_neuron_count(const pl_softai_neuro_layer *layer)
     return layer->neuron_count;
 }
 
+const pl_softai_neuro_layer_compute *pl_softai_neuro_layer_get_compute(
+    const pl_softai_neuro_layer *layer)
+{
+    if (layer == NULL) {
+        return NULL;
+    }
+    return layer->compute;
+}
+
 int pl_softai_neuro_layer_forward(
     const pl_softai_neuro_layer *layer,
     const float *inputs,
@@ -94,26 +116,11 @@ int pl_softai_neuro_layer_forward(
     float *outputs,
     size_t output_capacity)
 {
-    size_t i;
-
-    if (layer == NULL || inputs == NULL || outputs == NULL) {
+    if (layer == NULL || layer->compute == NULL || layer->compute->forward == NULL) {
         return 1;
     }
-    if (input_count != layer->input_count) {
-        return 1;
-    }
-    if (output_capacity < layer->neuron_count) {
-        return 1;
-    }
-    if (layer->neuron_count == 0U) {
-        return 1;
-    }
-
-    for (i = 0; i < layer->neuron_count; ++i) {
-        outputs[i] = pl_softai_neuro_neuron_forward(
-            layer->neurons[i], inputs, input_count);
-    }
-    return 0;
+    return layer->compute->forward(
+        layer->compute, layer, inputs, input_count, outputs, output_capacity);
 }
 
 pl_softai_neuro_neuron *pl_softai_neuro_layer_neuron_at(

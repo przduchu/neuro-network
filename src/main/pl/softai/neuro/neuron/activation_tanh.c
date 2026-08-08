@@ -19,6 +19,7 @@ float pl_softai_neuro_activation_deriv_tanh(float y, float h, void *ctx)
 pl_softai_neuro_activation pl_softai_neuro_activation_strategy_tanh(void)
 {
     pl_softai_neuro_activation strategy;
+    strategy.id = "tanh";
     strategy.apply = pl_softai_neuro_activation_tanh;
     strategy.derivative = pl_softai_neuro_activation_deriv_tanh;
     strategy.ctx = NULL;

@@ -21,6 +21,8 @@ Zasady: GoF, zero flip-flagów, `src/main` / `src/test`, osobne branche.
 | mlp xor | `src/test/pl/softai/neuro/mlp/test_mlp_xor.c` |
 | weights | `src/test/pl/softai/neuro/serialize/test_weights_roundtrip.c` |
 | cpu/neon | `src/test/pl/softai/neuro/cpu/test_dot_neon.c` |
+| layer compute | `test_layer_compute_factory.c` |
+| mlp train | `test_mlp_train_command.c` |
 | gpu | `test_gpu_backend.c`, `test_gpu_strategy_factory.c` |
 | cli | `test_cli_commands.cpp`, `test_cli_train_xor.sh` |
 

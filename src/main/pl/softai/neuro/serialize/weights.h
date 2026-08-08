@@ -8,8 +8,9 @@ extern "C" {
 #endif
 
 /**
- * Simple portable text format for MLP weights (own format, no external libs).
- * Magic line: PLSOFTAI_NEURO_MLP_V1
+ * Text weight format (own format, no external libs).
+ * Save writes V2 (sizes + Activation Strategy ids + weights).
+ * Load accepts V2 and legacy V1 (V1 ⇒ sigmoid Factory).
  */
 int pl_softai_neuro_mlp_save_weights(
     const pl_softai_neuro_mlp *mlp,

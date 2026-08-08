@@ -11,6 +11,7 @@ float pl_softai_neuro_activation_step(float h, void *ctx)
 pl_softai_neuro_activation pl_softai_neuro_activation_strategy_step(void)
 {
     pl_softai_neuro_activation strategy;
+    strategy.id = "step";
     strategy.apply = pl_softai_neuro_activation_step;
     strategy.derivative = NULL; /* non-differentiable */
     strategy.ctx = NULL;

@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 
+#include <pl/softai/neuro/cpu/dot.h>
 #include <pl/softai/neuro/neuron/activation.h>
 
 #ifdef __cplusplus
@@ -39,13 +40,23 @@ pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_relu(
     float bias);
 
 /**
- * Create with an injected activation strategy (still no flip-flags).
+ * Create with injected Activation Strategy and default Dot Strategy.
  */
 pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
     size_t input_count,
     const float *weights,
     float bias,
     pl_softai_neuro_activation activation);
+
+/**
+ * Create with injected Activation + Dot Strategies (Bridge leaf).
+ */
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_with_dot(
+    size_t input_count,
+    const float *weights,
+    float bias,
+    pl_softai_neuro_activation activation,
+    pl_softai_neuro_dot_strategy dot);
 
 void pl_softai_neuro_neuron_destroy(pl_softai_neuro_neuron *neuron);
 
@@ -80,6 +91,18 @@ int pl_softai_neuro_neuron_net(
     const float *inputs,
     size_t input_count,
     float *out_h);
+
+/**
+ * Factory Method registry: neuron factory for Activation Strategy id.
+ * Returns NULL when id is unknown.
+ */
+typedef pl_softai_neuro_neuron *(*pl_softai_neuro_neuron_factory_fn)(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
+pl_softai_neuro_neuron_factory_fn pl_softai_neuro_neuron_factory_for_activation_id(
+    const char *id);
 
 #ifdef __cplusplus
 }

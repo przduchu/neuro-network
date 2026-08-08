@@ -43,4 +43,17 @@ float pl_softai_neuro_cpu_dot(
     return pl_softai_neuro_cpu_dot_neon(a, b, n);
 }
 
+pl_softai_neuro_dot_strategy pl_softai_neuro_dot_strategy_neon(void)
+{
+    pl_softai_neuro_dot_strategy strategy;
+    strategy.id = "neon";
+    strategy.apply = pl_softai_neuro_cpu_dot_neon;
+    return strategy;
+}
+
+pl_softai_neuro_dot_strategy pl_softai_neuro_dot_strategy_create_auto(void)
+{
+    return pl_softai_neuro_dot_strategy_neon();
+}
+
 #endif /* NEON */

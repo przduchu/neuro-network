@@ -18,6 +18,7 @@ float pl_softai_neuro_activation_deriv_relu(float y, float h, void *ctx)
 pl_softai_neuro_activation pl_softai_neuro_activation_strategy_relu(void)
 {
     pl_softai_neuro_activation strategy;
+    strategy.id = "relu";
     strategy.apply = pl_softai_neuro_activation_relu;
     strategy.derivative = pl_softai_neuro_activation_deriv_relu;
     strategy.ctx = NULL;

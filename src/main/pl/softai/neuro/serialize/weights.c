@@ -5,6 +5,18 @@
 #include <pl/softai/neuro/neuron/neuron.h>
 #include <pl/softai/neuro/serialize/weights.h>
 
+static const char *layer_activation_id(pl_softai_neuro_layer *layer)
+{
+    const pl_softai_neuro_neuron *neuron;
+    pl_softai_neuro_activation act;
+    if (layer == NULL || pl_softai_neuro_layer_neuron_count(layer) == 0U) {
+        return NULL;
+    }
+    neuron = pl_softai_neuro_layer_neuron_at_const(layer, 0);
+    act = pl_softai_neuro_neuron_activation(neuron);
+    return act.id;
+}
+
 int pl_softai_neuro_mlp_save_weights(
     const pl_softai_neuro_mlp *mlp,
     const char *path)
@@ -25,7 +37,8 @@ int pl_softai_neuro_mlp_save_weights(
     }
 
     layer_count = pl_softai_neuro_mlp_layer_count(mlp);
-    fprintf(fp, "PLSOFTAI_NEURO_MLP_V1\n");
+    /* V2: persist Activation Strategy ids per layer (Factory reconstruction). */
+    fprintf(fp, "PLSOFTAI_NEURO_MLP_V2\n");
     fprintf(fp, "%zu\n", layer_count + 1U);
     fprintf(fp, "%zu", pl_softai_neuro_mlp_input_count((pl_softai_neuro_mlp *)mlp));
     for (li = 0; li < layer_count; ++li) {
@@ -34,6 +47,17 @@ int pl_softai_neuro_mlp_save_weights(
         fprintf(fp, " %zu", pl_softai_neuro_layer_neuron_count(layer));
     }
     fprintf(fp, "\n");
+
+    for (li = 0; li < layer_count; ++li) {
+        pl_softai_neuro_layer *layer =
+            pl_softai_neuro_mlp_layer_at((pl_softai_neuro_mlp *)mlp, li);
+        const char *act_id = layer_activation_id(layer);
+        if (act_id == NULL) {
+            fclose(fp);
+            return 1;
+        }
+        fprintf(fp, "%s%s", act_id, (li + 1U < layer_count) ? " " : "\n");
+    }
 
     for (li = 0; li < layer_count; ++li) {
         pl_softai_neuro_layer *layer =
@@ -57,56 +81,15 @@ int pl_softai_neuro_mlp_save_weights(
     return 0;
 }
 
-pl_softai_neuro_mlp *pl_softai_neuro_mlp_load_weights(const char *path)
+static int fill_weights_from_file(
+    FILE *fp,
+    pl_softai_neuro_mlp *mlp,
+    const size_t *sizes,
+    size_t size_count)
 {
-    FILE *fp;
-    char magic[64];
-    size_t size_count;
-    size_t *sizes;
-    size_t i;
     size_t li;
     size_t j;
     size_t k;
-    pl_softai_neuro_mlp *mlp;
-
-    if (path == NULL) {
-        return NULL;
-    }
-
-    fp = fopen(path, "r");
-    if (fp == NULL) {
-        return NULL;
-    }
-
-    if (fscanf(fp, "%63s", magic) != 1
-        || strcmp(magic, "PLSOFTAI_NEURO_MLP_V1") != 0) {
-        fclose(fp);
-        return NULL;
-    }
-    if (fscanf(fp, "%zu", &size_count) != 1 || size_count < 2U) {
-        fclose(fp);
-        return NULL;
-    }
-
-    sizes = (size_t *)malloc(size_count * sizeof(size_t));
-    if (sizes == NULL) {
-        fclose(fp);
-        return NULL;
-    }
-    for (i = 0; i < size_count; ++i) {
-        if (fscanf(fp, "%zu", &sizes[i]) != 1) {
-            free(sizes);
-            fclose(fp);
-            return NULL;
-        }
-    }
-
-    mlp = pl_softai_neuro_mlp_create_sigmoid(sizes, size_count, 1U);
-    if (mlp == NULL) {
-        free(sizes);
-        fclose(fp);
-        return NULL;
-    }
 
     for (li = 0; li < size_count - 1U; ++li) {
         pl_softai_neuro_layer *layer = pl_softai_neuro_mlp_layer_at(mlp, li);
@@ -121,18 +104,18 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_load_weights(const char *path)
             const float *old_w;
 
             if (fscanf(fp, "%f", &bias) != 1) {
-                goto fail;
+                return 1;
             }
             old_w = pl_softai_neuro_neuron_weights(neuron);
             deltas = (float *)malloc(n_in * sizeof(float));
             if (deltas == NULL) {
-                goto fail;
+                return 1;
             }
             for (k = 0; k < n_in; ++k) {
                 float w;
                 if (fscanf(fp, "%f", &w) != 1) {
                     free(deltas);
-                    goto fail;
+                    return 1;
                 }
                 deltas[k] = w - old_w[k];
             }
@@ -140,19 +123,159 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_load_weights(const char *path)
                     neuron, deltas, bias - pl_softai_neuro_neuron_bias(neuron))
                 != 0) {
                 free(deltas);
-                goto fail;
+                return 1;
             }
             free(deltas);
         }
     }
+    return 0;
+}
 
+static pl_softai_neuro_mlp *load_v2(FILE *fp)
+{
+    size_t size_count;
+    size_t *sizes;
+    char **act_ids;
+    size_t i;
+    size_t li;
+    pl_softai_neuro_mlp *mlp;
+    pl_softai_neuro_neuron_factory_fn first_factory = NULL;
+
+    if (fscanf(fp, "%zu", &size_count) != 1 || size_count < 2U) {
+        return NULL;
+    }
+
+    sizes = (size_t *)malloc(size_count * sizeof(size_t));
+    act_ids = (char **)calloc(size_count - 1U, sizeof(char *));
+    if (sizes == NULL || act_ids == NULL) {
+        free(sizes);
+        free(act_ids);
+        return NULL;
+    }
+    for (i = 0; i < size_count; ++i) {
+        if (fscanf(fp, "%zu", &sizes[i]) != 1) {
+            goto fail_alloc;
+        }
+    }
+    for (li = 0; li < size_count - 1U; ++li) {
+        char id[64];
+        if (fscanf(fp, "%63s", id) != 1) {
+            goto fail_alloc;
+        }
+        act_ids[li] = (char *)malloc(strlen(id) + 1U);
+        if (act_ids[li] == NULL) {
+            goto fail_alloc;
+        }
+        memcpy(act_ids[li], id, strlen(id) + 1U);
+        if (pl_softai_neuro_neuron_factory_for_activation_id(act_ids[li]) == NULL) {
+            goto fail_alloc;
+        }
+    }
+
+    /* Homogeneous MLP Factory: all layers share first activation id when equal;
+     * otherwise build layer-by-layer (still Factory Methods, no mode enum). */
+    first_factory = pl_softai_neuro_neuron_factory_for_activation_id(act_ids[0]);
+    for (li = 1; li < size_count - 1U; ++li) {
+        if (strcmp(act_ids[li], act_ids[0]) != 0) {
+            /* Mixed activations: create empty-sized scaffold via first, then
+             * rebuild is complex — reject for now (homogeneous networks). */
+            goto fail_alloc;
+        }
+    }
+
+    mlp = pl_softai_neuro_mlp_create(sizes, size_count, 1U, first_factory, NULL);
+    if (mlp == NULL) {
+        goto fail_alloc;
+    }
+    if (fill_weights_from_file(fp, mlp, sizes, size_count) != 0) {
+        pl_softai_neuro_mlp_destroy(mlp);
+        mlp = NULL;
+        goto fail_alloc;
+    }
+
+    for (li = 0; li < size_count - 1U; ++li) {
+        free(act_ids[li]);
+    }
+    free(act_ids);
     free(sizes);
-    fclose(fp);
     return mlp;
 
-fail:
+fail_alloc:
+    if (act_ids != NULL) {
+        for (li = 0; li < size_count - 1U; ++li) {
+            free(act_ids[li]);
+        }
+    }
+    free(act_ids);
     free(sizes);
-    fclose(fp);
-    pl_softai_neuro_mlp_destroy(mlp);
     return NULL;
+}
+
+static pl_softai_neuro_mlp *load_v1(FILE *fp)
+{
+    size_t size_count;
+    size_t *sizes;
+    size_t i;
+    pl_softai_neuro_mlp *mlp;
+
+    if (fscanf(fp, "%zu", &size_count) != 1 || size_count < 2U) {
+        return NULL;
+    }
+
+    sizes = (size_t *)malloc(size_count * sizeof(size_t));
+    if (sizes == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < size_count; ++i) {
+        if (fscanf(fp, "%zu", &sizes[i]) != 1) {
+            free(sizes);
+            return NULL;
+        }
+    }
+
+    /* V1 implied sigmoid Activation Strategy. */
+    mlp = pl_softai_neuro_mlp_create_sigmoid(sizes, size_count, 1U);
+    if (mlp == NULL) {
+        free(sizes);
+        return NULL;
+    }
+    if (fill_weights_from_file(fp, mlp, sizes, size_count) != 0) {
+        pl_softai_neuro_mlp_destroy(mlp);
+        free(sizes);
+        return NULL;
+    }
+    free(sizes);
+    return mlp;
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_load_weights(const char *path)
+{
+    FILE *fp;
+    char magic[64];
+    pl_softai_neuro_mlp *mlp;
+
+    if (path == NULL) {
+        return NULL;
+    }
+
+    fp = fopen(path, "r");
+    if (fp == NULL) {
+        return NULL;
+    }
+
+    if (fscanf(fp, "%63s", magic) != 1) {
+        fclose(fp);
+        return NULL;
+    }
+
+    if (strcmp(magic, "PLSOFTAI_NEURO_MLP_V2") == 0) {
+        mlp = load_v2(fp);
+    } else if (strcmp(magic, "PLSOFTAI_NEURO_MLP_V1") == 0) {
+        mlp = load_v1(fp);
+    } else {
+        mlp = NULL;
+    }
+
+    fclose(fp);
+    return mlp;
 }

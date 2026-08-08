@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include <pl/softai/neuro/mlp/mlp.h>
+#include <pl/softai/neuro/mlp/mlp_train.h>
 #include <pl/softai/neuro/neuron/neuron.h>
 
 struct pl_softai_neuro_mlp {
@@ -23,16 +24,18 @@ static float lcg_weight(unsigned *state)
     return ((float)(lcg_next(state) & 0xFFFFU) / 65535.0f) - 0.5f;
 }
 
-pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_sigmoid(
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
     const size_t *sizes,
     size_t size_count,
-    unsigned seed)
+    unsigned seed,
+    pl_softai_neuro_neuron_factory_fn neuron_factory,
+    const pl_softai_neuro_layer_compute *compute)
 {
     pl_softai_neuro_mlp *mlp;
     size_t li;
     unsigned rng = (seed == 0U) ? 1U : seed;
 
-    if (sizes == NULL || size_count < 2U) {
+    if (sizes == NULL || size_count < 2U || neuron_factory == NULL) {
         return NULL;
     }
     for (li = 0; li < size_count; ++li) {
@@ -84,8 +87,8 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_sigmoid(
         for (n = 0; n < out; ++n) {
             biases[n] = lcg_weight(&rng);
         }
-        mlp->layers[li] = pl_softai_neuro_layer_create_sigmoid(
-            in, out, weights, biases);
+        mlp->layers[li] = pl_softai_neuro_layer_create_dense_with_compute(
+            in, out, weights, biases, neuron_factory, compute);
         free(weights);
         free(biases);
         if (mlp->layers[li] == NULL) {
@@ -95,6 +98,59 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_sigmoid(
     }
 
     return mlp;
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_sigmoid(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    return pl_softai_neuro_mlp_create(
+        sizes,
+        size_count,
+        seed,
+        pl_softai_neuro_neuron_create_sigmoid,
+        NULL);
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_tanh(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    return pl_softai_neuro_mlp_create(
+        sizes,
+        size_count,
+        seed,
+        pl_softai_neuro_neuron_create_tanh,
+        NULL);
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_relu(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    return pl_softai_neuro_mlp_create(
+        sizes,
+        size_count,
+        seed,
+        pl_softai_neuro_neuron_create_relu,
+        NULL);
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_auto(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed,
+    pl_softai_neuro_neuron_factory_fn neuron_factory)
+{
+    return pl_softai_neuro_mlp_create(
+        sizes,
+        size_count,
+        seed,
+        neuron_factory,
+        pl_softai_neuro_layer_compute_create_auto());
 }
 
 void pl_softai_neuro_mlp_destroy(pl_softai_neuro_mlp *mlp)
@@ -192,6 +248,17 @@ int pl_softai_neuro_mlp_forward(
     return 0;
 }
 
+/* Internal accessors for train Template Method (same translation unit family). */
+float **pl_softai_neuro_mlp_activations(pl_softai_neuro_mlp *mlp)
+{
+    return mlp == NULL ? NULL : mlp->activations;
+}
+
+size_t *pl_softai_neuro_mlp_activation_sizes(pl_softai_neuro_mlp *mlp)
+{
+    return mlp == NULL ? NULL : mlp->activation_sizes;
+}
+
 int pl_softai_neuro_mlp_train_sgd(
     pl_softai_neuro_mlp *mlp,
     const float *inputs,
@@ -200,144 +267,11 @@ int pl_softai_neuro_mlp_train_sgd(
     size_t target_count,
     float learning_rate)
 {
-    size_t li;
-    size_t j;
-    size_t k;
-    float **deltas;
-
-    if (mlp == NULL || inputs == NULL || targets == NULL || learning_rate <= 0.0f) {
+    pl_softai_neuro_mlp_train_command command =
+        pl_softai_neuro_mlp_train_command_sgd(
+            mlp, inputs, input_count, targets, target_count, learning_rate);
+    if (command.execute == NULL) {
         return 1;
     }
-    if (target_count != pl_softai_neuro_mlp_output_count(mlp)) {
-        return 1;
-    }
-    if (pl_softai_neuro_mlp_forward(mlp, inputs, input_count, NULL, 0) != 0) {
-        return 1;
-    }
-
-    deltas = (float **)calloc(mlp->layer_count, sizeof(float *));
-    if (deltas == NULL) {
-        return 1;
-    }
-    for (li = 0; li < mlp->layer_count; ++li) {
-        size_t n = mlp->activation_sizes[li + 1U];
-        deltas[li] = (float *)calloc(n, sizeof(float));
-        if (deltas[li] == NULL) {
-            for (k = 0; k < li; ++k) {
-                free(deltas[k]);
-            }
-            free(deltas);
-            return 1;
-        }
-    }
-
-    /* Output layer deltas */
-    {
-        size_t out_i = mlp->layer_count - 1U;
-        size_t n_out = mlp->activation_sizes[mlp->layer_count];
-        pl_softai_neuro_layer *layer = mlp->layers[out_i];
-
-        for (j = 0; j < n_out; ++j) {
-            const pl_softai_neuro_neuron *neuron =
-                pl_softai_neuro_layer_neuron_at_const(layer, j);
-            pl_softai_neuro_activation act =
-                pl_softai_neuro_neuron_activation(neuron);
-            float y = mlp->activations[mlp->layer_count][j];
-            float h;
-            float err = targets[j] - y;
-            float gprime;
-
-            if (neuron == NULL || act.derivative == NULL
-                || pl_softai_neuro_neuron_net(
-                       neuron,
-                       mlp->activations[out_i],
-                       mlp->activation_sizes[out_i],
-                       &h) != 0) {
-                goto fail;
-            }
-            gprime = act.derivative(y, h, act.ctx);
-            deltas[out_i][j] = err * gprime;
-        }
-    }
-
-    /* Hidden layers */
-    for (li = mlp->layer_count - 1U; li > 0U; --li) {
-        size_t n_here = mlp->activation_sizes[li];
-        size_t n_next = mlp->activation_sizes[li + 1U];
-        pl_softai_neuro_layer *layer = mlp->layers[li - 1U];
-        pl_softai_neuro_layer *next = mlp->layers[li];
-
-        for (j = 0; j < n_here; ++j) {
-            const pl_softai_neuro_neuron *neuron =
-                pl_softai_neuro_layer_neuron_at_const(layer, j);
-            pl_softai_neuro_activation act =
-                pl_softai_neuro_neuron_activation(neuron);
-            float y = mlp->activations[li][j];
-            float h;
-            float sum = 0.0f;
-            float gprime;
-
-            if (neuron == NULL || act.derivative == NULL
-                || pl_softai_neuro_neuron_net(
-                       neuron,
-                       mlp->activations[li - 1U],
-                       mlp->activation_sizes[li - 1U],
-                       &h) != 0) {
-                goto fail;
-            }
-
-            for (k = 0; k < n_next; ++k) {
-                const pl_softai_neuro_neuron *nnext =
-                    pl_softai_neuro_layer_neuron_at_const(next, k);
-                const float *w = pl_softai_neuro_neuron_weights(nnext);
-                if (w == NULL) {
-                    goto fail;
-                }
-                sum += w[j] * deltas[li][k];
-            }
-            gprime = act.derivative(y, h, act.ctx);
-            deltas[li - 1U][j] = sum * gprime;
-        }
-    }
-
-    /* Weight updates */
-    for (li = 0; li < mlp->layer_count; ++li) {
-        size_t n_out = mlp->activation_sizes[li + 1U];
-        size_t n_in = mlp->activation_sizes[li];
-        pl_softai_neuro_layer *layer = mlp->layers[li];
-        float *dw = (float *)malloc(n_in * sizeof(float));
-        if (dw == NULL) {
-            goto fail;
-        }
-
-        for (j = 0; j < n_out; ++j) {
-            pl_softai_neuro_neuron *neuron =
-                pl_softai_neuro_layer_neuron_at(layer, j);
-            float d = deltas[li][j];
-            for (k = 0; k < n_in; ++k) {
-                dw[k] = learning_rate * d * mlp->activations[li][k];
-            }
-            if (pl_softai_neuro_neuron_adjust(
-                    neuron, dw, learning_rate * d) != 0) {
-                free(dw);
-                goto fail;
-            }
-        }
-        free(dw);
-    }
-
-    for (li = 0; li < mlp->layer_count; ++li) {
-        free(deltas[li]);
-    }
-    free(deltas);
-    return 0;
-
-fail:
-    if (deltas != NULL) {
-        for (li = 0; li < mlp->layer_count; ++li) {
-            free(deltas[li]);
-        }
-        free(deltas);
-    }
-    return 1;
+    return command.execute(&command);
 }

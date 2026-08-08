@@ -16,13 +16,41 @@ extern "C" {
 typedef struct pl_softai_neuro_mlp pl_softai_neuro_mlp;
 
 /**
- * sizes: [input, h1, ..., output], length >= 2.
- * Creates sigmoid layers with small deterministic pseudo-random weights.
+ * Factory Method core: sizes [input, h1, ..., output], length >= 2.
+ * neuron_factory selects Activation Strategy per neuron.
+ * compute NULL → CPU Bridge on each layer.
  */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed,
+    pl_softai_neuro_neuron_factory_fn neuron_factory,
+    const pl_softai_neuro_layer_compute *compute);
+
+/** Convenience Factory Methods for common Activation Strategies. */
 pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_sigmoid(
     const size_t *sizes,
     size_t size_count,
     unsigned seed);
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_tanh(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed);
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_relu(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed);
+
+/**
+ * Abstract Factory composition: Activation Factory Method + layer compute auto.
+ */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_auto(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed,
+    pl_softai_neuro_neuron_factory_fn neuron_factory);
 
 void pl_softai_neuro_mlp_destroy(pl_softai_neuro_mlp *mlp);
 
@@ -41,8 +69,7 @@ int pl_softai_neuro_mlp_forward(
     size_t output_capacity);
 
 /**
- * One supervised SGD step (online backprop) for a single sample.
- * learning_rate > 0. Returns 0 on success.
+ * Convenience: build SGD train Command and execute (see mlp_train.h).
  */
 int pl_softai_neuro_mlp_train_sgd(
     pl_softai_neuro_mlp *mlp,

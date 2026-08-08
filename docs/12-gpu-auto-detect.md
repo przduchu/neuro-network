@@ -48,10 +48,11 @@ CLI (Command registry):
 
 | Wzorzec | Pliki |
 |---------|--------|
-| **Strategy** | `gpu_strategy.h`, `gpu_strategy_none.c`, `gpu_strategy_cuda.cu` |
+| **Strategy** | `gpu_strategy.h`, `gpu_strategy_none.c`, `gpu_strategy_cuda.cu` (dense **linear**) |
 | **Factory Method** | `create_none`, `try_create_cuda` (+ `cuda_absent` gdy brak toolkit) |
 | **Abstract Factory** | `gpu_factory_auto.c` — wybór Strategy bez flip-flagów |
 | **Facade (+ Adapter)** | `gpu_facade.c` / publiczne `gpu_backend.h` |
+| **Bridge (layer)** | `layer_compute_*` — CPU vs GPU selected at create; Activation Strategy on host |
 | **Command** | `host/cli_command.h`, `cli_commands.cpp` — `devices` / `train-xor` / `infer` |
 
-Brak `if (USE_GPU)` w neuronie/MLP — wybór na granicy GPU Bridge (Facade).
+Brak `if (USE_GPU)` w neuronie/MLP — wybór Bridge na składaniu warstwy (`layer_compute_create_auto`).

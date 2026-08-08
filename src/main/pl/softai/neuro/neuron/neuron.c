@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <pl/softai/neuro/cpu/dot.h>
 #include <pl/softai/neuro/neuron/neuron.h>
 
 struct pl_softai_neuro_neuron {
@@ -9,18 +8,21 @@ struct pl_softai_neuro_neuron {
     float *weights;
     float bias;
     pl_softai_neuro_activation activation;
+    pl_softai_neuro_dot_strategy dot;
 };
 
-pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_with_dot(
     size_t input_count,
     const float *weights,
     float bias,
-    pl_softai_neuro_activation activation)
+    pl_softai_neuro_activation activation,
+    pl_softai_neuro_dot_strategy dot)
 {
     pl_softai_neuro_neuron *neuron;
     float *weights_copy;
 
-    if (input_count == 0U || weights == NULL || activation.apply == NULL) {
+    if (input_count == 0U || weights == NULL || activation.apply == NULL
+        || dot.apply == NULL) {
         return NULL;
     }
 
@@ -41,7 +43,22 @@ pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
     neuron->weights = weights_copy;
     neuron->bias = bias;
     neuron->activation = activation;
+    neuron->dot = dot;
     return neuron;
+}
+
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
+    size_t input_count,
+    const float *weights,
+    float bias,
+    pl_softai_neuro_activation activation)
+{
+    return pl_softai_neuro_neuron_create_with_dot(
+        input_count,
+        weights,
+        bias,
+        activation,
+        pl_softai_neuro_dot_strategy_create_auto());
 }
 
 void pl_softai_neuro_neuron_destroy(pl_softai_neuro_neuron *neuron)
@@ -64,9 +81,7 @@ float pl_softai_neuro_neuron_forward(
         return 0.0f;
     }
 
-    h = neuron->bias
-        + pl_softai_neuro_cpu_dot(neuron->weights, inputs, input_count);
-
+    h = neuron->bias + neuron->dot.apply(neuron->weights, inputs, input_count);
     return neuron->activation.apply(h, neuron->activation.ctx);
 }
 
@@ -116,6 +131,7 @@ pl_softai_neuro_activation pl_softai_neuro_neuron_activation(
     const pl_softai_neuro_neuron *neuron)
 {
     pl_softai_neuro_activation empty;
+    empty.id = NULL;
     empty.apply = NULL;
     empty.derivative = NULL;
     empty.ctx = NULL;
@@ -135,7 +151,6 @@ int pl_softai_neuro_neuron_net(
         || input_count != neuron->input_count) {
         return 1;
     }
-    *out_h = neuron->bias
-        + pl_softai_neuro_cpu_dot(neuron->weights, inputs, input_count);
+    *out_h = neuron->bias + neuron->dot.apply(neuron->weights, inputs, input_count);
     return 0;
 }
