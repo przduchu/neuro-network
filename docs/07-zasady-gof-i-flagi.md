@@ -51,34 +51,10 @@ Asm jest **liściem obliczeniowym** (procedury), nie miejscem na flip-flagi ani 
 
 ## Zastosowanie do pierwszego neuronu
 
-Neuron **nie** dostaje `enum activation_type` obsługiwanego `switch`em w `forward`.
+Neuron **nie** dostaje `enum activation_type` obsługiwanego `switch`em w `forward`.  
+Pełny opis budowy, API i plików: **[08-jak-robimy-neuron.md](08-jak-robimy-neuron.md)**.
 
-Zamiast tego (**Strategy**):
-
-```text
-NnActivation {
-    apply(h) -> y
-    // opcjonalnie później: derivative(y) -> g'   (osobna strategia / ten sam obiekt)
-}
-
-NnNeuron {
-    weights[], bias
-    activation: NnActivation   // wstrzyknięte przy create
-}
-
-forward(neuron, x):
-    h = dot(w, x) + b
-    y = neuron.activation.apply(h)
-```
-
-W C:
-
-- `typedef float (*nn_activation_fn)(float h, void *ctx);`
-- osobne funkcje `nn_act_step`, `nn_act_sigmoid`, …
-- factory: `nn_neuron_create_with_activation(...)` albo `nn_neuron_create_step(...)` / `nn_neuron_create_sigmoid(...)`  
-  — **osobne fabryki**, nie jedna z flagą.
-
-Backend CPU vs CUDA (**Bridge**): ten sam kontrakt neuronu/warstwy, osobne implementacje w `cpu_kernels` / `gpu_cuda`, wybór przy składaniu systemu (factory), nie `if (gpu)` w środku `forward`.
+Skrót: **Strategy** (aktywacja) + **Factory Method** (create_step / create_sigmoid); później **Bridge** CPU/CUDA — bez `if (gpu)` w `forward`.
 
 ---
 

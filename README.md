@@ -14,6 +14,7 @@ Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć 
 | [docs/05-architektura-modulow.md](docs/05-architektura-modulow.md) | Podział modułów i kontrakty ABI |
 | [docs/06-plan-startu.md](docs/06-plan-startu.md) | **Od czego zaczynamy:** pojedynczy neuron (CPU/C) |
 | [docs/07-zasady-gof-i-flagi.md](docs/07-zasady-gof-i-flagi.md) | **GoF + zero flip-flagów** (w C/asm: analog GoF) |
+| [docs/08-jak-robimy-neuron.md](docs/08-jak-robimy-neuron.md) | **Jak robimy neuron:** model, GoF, API C, pliki |
 
 ## Założenia
 
@@ -27,4 +28,5 @@ Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć 
 
 ## Status
 
-Ustalony plan startu (`docs/06-plan-startu.md`). Następny krok implementacyjny: neuron forward w `core_c`.
+Plan startu + opis neuronu: `docs/06-plan-startu.md`, `docs/08-jak-robimy-neuron.md`.  
+Następny krok: implementacja neuronu forward w `modules/core_c/`.
