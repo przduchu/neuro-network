@@ -5,6 +5,8 @@
 #include <pl/softai/neuro/gpu/gpu_backend.h>
 #include <pl/softai/neuro/host/cli_command.h>
 #include <pl/softai/neuro/mlp/mlp.h>
+#include <pl/softai/neuro/neuron/learn.h>
+#include <pl/softai/neuro/neuron/neuron.h>
 #include <pl/softai/neuro/serialize/weights.h>
 
 static int cmd_devices(int argc, char **argv)
@@ -112,7 +114,104 @@ static int cmd_infer(int argc, char **argv)
     return 0;
 }
 
+static int cmd_demo(int argc, char **argv)
+{
+    const float and_xs[4][2] = {
+        {0.f, 0.f}, {0.f, 1.f}, {1.f, 0.f}, {1.f, 1.f}};
+    const float and_ys[4] = {0.f, 0.f, 0.f, 1.f};
+    const float xor_xs[4][2] = {
+        {0.f, 0.f}, {0.f, 1.f}, {1.f, 0.f}, {1.f, 1.f}};
+    const float xor_ys[4] = {0.f, 1.f, 1.f, 0.f};
+    const float w0[2] = {0.f, 0.f};
+    size_t sizes[3] = {2, 4, 1};
+    pl_softai_neuro_neuron *and_neuron;
+    pl_softai_neuro_mlp *mlp;
+    pl_softai_neuro_gpu_device_info gpu;
+    int e;
+    int s;
+    int ok = 1;
+
+    (void)argc;
+    (void)argv;
+
+    std::printf("=== pl.softai.neuro demo ===\n\n");
+
+    pl_softai_neuro_gpu_probe(&gpu);
+    std::printf("1) GPU probe\n");
+    std::printf("   backend=%s available=%d name=%s\n\n",
+                gpu.backend_id,
+                gpu.available,
+                gpu.name);
+
+    std::printf("2) Single neuron — perceptron learns AND\n");
+    and_neuron = pl_softai_neuro_neuron_create_step(2, w0, 0.f);
+    if (and_neuron == nullptr) {
+        std::fprintf(stderr, "neuron create failed\n");
+        return 1;
+    }
+    for (e = 0; e < 20; ++e) {
+        for (s = 0; s < 4; ++s) {
+            if (pl_softai_neuro_neuron_learn_perceptron(
+                    and_neuron, and_xs[s], 2, and_ys[s], 0.5f)
+                != 0) {
+                pl_softai_neuro_neuron_destroy(and_neuron);
+                return 1;
+            }
+        }
+    }
+    for (s = 0; s < 4; ++s) {
+        float y = pl_softai_neuro_neuron_forward(and_neuron, and_xs[s], 2);
+        int pass = (y == and_ys[s]) ? 1 : 0;
+        ok = ok && pass;
+        std::printf(
+            "   AND(%g,%g) -> %g  (want %g) %s\n",
+            and_xs[s][0],
+            and_xs[s][1],
+            y,
+            and_ys[s],
+            pass ? "OK" : "FAIL");
+    }
+    pl_softai_neuro_neuron_destroy(and_neuron);
+    std::printf("\n");
+
+    std::printf("3) MLP network — sigmoid backprop learns XOR\n");
+    mlp = pl_softai_neuro_mlp_create_sigmoid(sizes, 3, 42U);
+    if (mlp == nullptr) {
+        std::fprintf(stderr, "mlp create failed\n");
+        return 1;
+    }
+    for (e = 0; e < 4000; ++e) {
+        for (s = 0; s < 4; ++s) {
+            if (pl_softai_neuro_mlp_train_sgd(
+                    mlp, xor_xs[s], 2, &xor_ys[s], 1, 0.5f)
+                != 0) {
+                pl_softai_neuro_mlp_destroy(mlp);
+                return 1;
+            }
+        }
+    }
+    for (s = 0; s < 4; ++s) {
+        float y = 0.f;
+        int pass;
+        pl_softai_neuro_mlp_forward(mlp, xor_xs[s], 2, &y, 1);
+        pass = (xor_ys[s] < 0.5f) ? (y < 0.5f) : (y >= 0.5f);
+        ok = ok && pass;
+        std::printf(
+            "   XOR(%g,%g) -> %g  (want %g) %s\n",
+            xor_xs[s][0],
+            xor_xs[s][1],
+            y,
+            xor_ys[s],
+            pass ? "OK" : "FAIL");
+    }
+    pl_softai_neuro_mlp_destroy(mlp);
+
+    std::printf("\n=== demo %s ===\n", ok ? "PASSED" : "FAILED");
+    return ok ? 0 : 1;
+}
+
 static const pl_softai_neuro_cli_command g_commands[] = {
+    {"demo", "Smoke: neuron AND + MLP XOR + GPU probe", cmd_demo},
     {"devices", "Probe GPU backend (Factory/Strategy)", cmd_devices},
     {"train-xor", "Train XOR MLP and save weights", cmd_train_xor},
     {"infer", "Run forward from saved weights", cmd_infer},

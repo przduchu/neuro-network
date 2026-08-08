@@ -13,12 +13,16 @@ int main(void)
     size_t i;
 
     pl_softai_neuro_test_expect("commands != NULL", commands != NULL);
-    pl_softai_neuro_test_expect("at least 3 commands", count >= 3U);
+    const pl_softai_neuro_cli_command *demo;
 
+    pl_softai_neuro_test_expect("at least 4 commands", count >= 4U);
+
+    demo = pl_softai_neuro_cli_command_find("demo");
     devices = pl_softai_neuro_cli_command_find("devices");
     train = pl_softai_neuro_cli_command_find("train-xor");
     infer = pl_softai_neuro_cli_command_find("infer");
 
+    pl_softai_neuro_test_expect("find demo", demo != nullptr && demo->execute != nullptr);
     pl_softai_neuro_test_expect("find devices", devices != nullptr && devices->execute != nullptr);
     pl_softai_neuro_test_expect("find train-xor", train != nullptr && train->execute != nullptr);
     pl_softai_neuro_test_expect("find infer", infer != nullptr && infer->execute != nullptr);

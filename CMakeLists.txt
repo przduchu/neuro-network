@@ -118,3 +118,8 @@ add_test(
     NAME test_cli_train_xor
     COMMAND bash ${NN_TEST_DIR}/pl/softai/neuro/host/test_cli_train_xor.sh)
 set_tests_properties(test_cli_train_xor PROPERTIES DEPENDS neuro_cli)
+
+add_test(
+    NAME test_cli_demo
+    COMMAND bash ${NN_TEST_DIR}/pl/softai/neuro/host/test_cli_demo.sh)
+set_tests_properties(test_cli_demo PROPERTIES DEPENDS neuro_cli)
