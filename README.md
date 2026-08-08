@@ -37,5 +37,5 @@ ctest --test-dir build --output-on-failure
 
 ## Status
 
-Neuron forward (Strategy + Factory) w `pl.softai.neuro.neuron`.  
-Następny krok: reguła uczenia.
+Neuron: forward + uczenie (perceptron / delta, Command + Strategy) w `pl.softai.neuro.neuron`.  
+Następny krok: warstwa N neuronów.

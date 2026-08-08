@@ -50,6 +50,15 @@ float pl_softai_neuro_neuron_forward(
 
 size_t pl_softai_neuro_neuron_input_count(const pl_softai_neuro_neuron *neuron);
 
+/**
+ * Apply weight/bias deltas (used by learning Commands).
+ * weight_deltas length must equal input_count. Returns 0 on success.
+ */
+int pl_softai_neuro_neuron_adjust(
+    pl_softai_neuro_neuron *neuron,
+    const float *weight_deltas,
+    float bias_delta);
+
 #ifdef __cplusplus
 }
 #endif

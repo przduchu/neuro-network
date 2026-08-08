@@ -79,3 +79,21 @@ size_t pl_softai_neuro_neuron_input_count(const pl_softai_neuro_neuron *neuron)
     }
     return neuron->input_count;
 }
+
+int pl_softai_neuro_neuron_adjust(
+    pl_softai_neuro_neuron *neuron,
+    const float *weight_deltas,
+    float bias_delta)
+{
+    size_t i;
+
+    if (neuron == NULL || weight_deltas == NULL) {
+        return 1;
+    }
+
+    for (i = 0; i < neuron->input_count; ++i) {
+        neuron->weights[i] += weight_deltas[i];
+    }
+    neuron->bias += bias_delta;
+    return 0;
+}

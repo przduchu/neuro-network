@@ -32,5 +32,5 @@ Zasady GoF / zero flag: [07-zasady-gof-i-flagi.md](07-zasady-gof-i-flagi.md).
 
 ## Status
 
-Krok 1 (forward neuronu) zrobiony w `pl.softai.neuro.neuron`.  
-Następny: **krok 2** — reguła uczenia.
+Kroki 1–2 zrobione: forward + uczenie (perceptron / delta) w `pl.softai.neuro.neuron`.  
+Następny: **krok 3** — warstwa N neuronów.

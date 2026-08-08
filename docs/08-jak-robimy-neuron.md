@@ -163,7 +163,14 @@ Build: CMake, library `pl_softai_neuro_neuron` + test `test_neuron_forward`.
 
 ---
 
+## Uczenie (krok 2) — zaimplementowane
+
+- API: `learn.h` — **Command** `pl_softai_neuro_neuron_learn` + **Strategy** reguł.
+- Reguły: `learn_perceptron` (update tylko przy błędzie), `learn_delta` (zawsze Δ od błędu wyjścia).
+- `forward` bez trybu treningowego; wagi zmienia tylko `adjust` wołane z reguły.
+- Test: `test_neuron_learn.c` — perceptron uczy AND; delta przesuwa sigmoidę w stronę targetu.
+
 ## Status
 
-Etap 0 (forward) **zaimplementowany** w `pl.softai.neuro.neuron`.  
-Następny krok: reguła uczenia (Command / osobna operacja), bez flip-flagów.
+Kroki 1–2 **zaimplementowane** w `pl.softai.neuro.neuron`.  
+Następny krok: warstwa N neuronów (Composite).

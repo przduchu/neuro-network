@@ -67,8 +67,12 @@ neuro-network/
         neuron_factory.c
         activation_step.c
         activation_sigmoid.c
+        learn.c
+        learn_perceptron.c
+        learn_delta.c
       tests/
         test_neuron_forward.c
+        test_neuron_learn.c
     host_cxx/
       include/pl/softai/neuro/host/
       src/pl/softai/neuro/host/
