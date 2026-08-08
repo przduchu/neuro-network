@@ -43,43 +43,49 @@ Na etapie 0: tylko **forward**. Uczenie (zmiana wag) = osobny krok później, ni
 
 ## Organizacja w czystym C (analog GoF)
 
+Pakiet: **`pl.softai.neuro.core`** — szczegóły organizacji: [09-pakiet-pl-softai-neuro.md](09-pakiet-pl-softai-neuro.md).
+
 ### Typy (szkic API)
 
 ```c
 /* Strategy: aktywacja */
-typedef float (*nn_activation_fn)(float h, void *ctx);
+typedef float (*pl_softai_neuro_activation_fn)(float h, void *ctx);
 
-typedef struct nn_activation {
-    nn_activation_fn apply;
+typedef struct pl_softai_neuro_activation {
+    pl_softai_neuro_activation_fn apply;
     void *ctx;              /* opcjonalny kontekst strategii; może być NULL */
-} nn_activation;
+} pl_softai_neuro_activation;
 
 /* Neuron */
-typedef struct nn_neuron {
+typedef struct pl_softai_neuro_neuron {
     size_t input_count;
     float *weights;         /* długość input_count */
     float bias;
-    nn_activation activation;
-} nn_neuron;
+    pl_softai_neuro_activation activation;
+} pl_softai_neuro_neuron;
 ```
 
 ### Operacje
 
 ```c
 /* Factory Method — osobne fabryki, nie jedna z flagą */
-nn_neuron *nn_neuron_create_step(size_t n, const float *weights, float bias);
-nn_neuron *nn_neuron_create_sigmoid(size_t n, const float *weights, float bias);
+pl_softai_neuro_neuron *
+pl_softai_neuro_neuron_create_step(size_t n, const float *weights, float bias);
+
+pl_softai_neuro_neuron *
+pl_softai_neuro_neuron_create_sigmoid(size_t n, const float *weights, float bias);
 
 /* ewentualnie: create z wstrzykniętą strategią (nadal bez flip-flag) */
-nn_neuron *nn_neuron_create(size_t n, const float *weights, float bias,
-                            nn_activation activation);
+pl_softai_neuro_neuron *
+pl_softai_neuro_neuron_create(size_t n, const float *weights, float bias,
+                              pl_softai_neuro_activation activation);
 
-void nn_neuron_destroy(nn_neuron *neuron);
+void pl_softai_neuro_neuron_destroy(pl_softai_neuro_neuron *neuron);
 
 /* Forward — zawsze ta sama ścieżka */
-float nn_neuron_forward(const nn_neuron *neuron,
-                        const float *inputs,
-                        size_t input_count);
+float pl_softai_neuro_neuron_forward(const pl_softai_neuro_neuron *neuron,
+                                     const float *inputs,
+                                     size_t input_count);
 ```
 
 ### Algorytm `forward` (pseudokod)
@@ -101,25 +107,23 @@ return y
 | step (McCulloch–Pitts) | \(y = 1\) gdy \(h \ge 0\), inaczej \(0\) | `activation_step.c` |
 | sigmoid | \(y = 1 / (1 + e^{-h})\) | `activation_sigmoid.c` |
 
-Nowa aktywacja = **nowy plik + nowa fabryka**, bez edycji ciała `nn_neuron_forward`.
+Nowa aktywacja = **nowy plik + nowa fabryka**, bez edycji ciała `pl_softai_neuro_neuron_forward`.
 
 ---
 
 ## Co będzie w repozytorium (etap 0)
 
-Proponowany układ plików:
+Proponowany układ plików (pakiet SoftAI):
 
 ```text
 modules/
-  common/
-    nn_types.h              # wspólne aliasy (nn_f32 itd.), jeśli potrzebne
   core_c/
-    include/
-      nn_neuron.h           # publiczne C ABI
-      nn_activation.h       # typ strategii
-    src/
-      nn_neuron.c           # forward, destroy, create bazowe
-      nn_neuron_factory.c   # Factory Method: create_step / create_sigmoid
+    include/pl/softai/neuro/core/
+      neuron.h              # publiczne C ABI
+      activation.h          # typ strategii
+    src/pl/softai/neuro/core/
+      neuron.c              # forward, destroy, create bazowe
+      neuron_factory.c      # Factory Method: create_step / create_sigmoid
       activation_step.c     # Strategy: próg
       activation_sigmoid.c  # Strategy: sigmoida
     tests/
@@ -162,4 +166,4 @@ Build (docelowo CMake): target `core_c` + mały binary testowy.
 ## Status
 
 Opis obowiązujący przed pierwszą implementacją.  
-Następny krok: kod w `modules/core_c/` zgodnie z tym dokumentem.
+Następny krok: kod w `modules/core_c/` pod `pl/softai/neuro/core/` zgodnie z tym dokumentem i [09-pakiet-pl-softai-neuro.md](09-pakiet-pl-softai-neuro.md).
