@@ -116,22 +116,13 @@ Nowa aktywacja = **nowy plik + nowa fabryka**, bez edycji ciała `pl_softai_neur
 Układ plików (zaimplementowany):
 
 ```text
-modules/
-  core_c/
-    include/pl/softai/neuro/neuron/
-      neuron.h
-      activation.h
-    src/pl/softai/neuro/neuron/
-      neuron.c
-      neuron_factory.c
-      activation_step.c
-      activation_sigmoid.c
-    tests/
-      test_neuron_forward.c
+src/main/pl/softai/neuro/neuron/     # produkcja
+src/test/pl/softai/neuro/neuron/     # testy
 ```
 
-Build: CMake, library `pl_softai_neuro_neuron` + test `test_neuron_forward`.  
-**Bez** CUDA, asm, zewnętrznych libek NN.
+Build: CMake, library `pl_softai_neuro_neuron` + testy pod `src/test/...`.  
+**Bez** CUDA, asm, zewnętrznych libek NN.  
+Layout: [10-organizacja-src-i-branche.md](10-organizacja-src-i-branche.md).
 
 ### Co robi test referencyjny
 

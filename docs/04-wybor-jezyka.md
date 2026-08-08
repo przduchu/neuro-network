@@ -56,20 +56,17 @@ To jeden program linkowany razem (`nvcc` / `g++` + obiektówki), nie cztery osob
 
 ---
 
-## Proponowany podział modułów (elastyczny)
+## Podział źródeł (elastyczny)
 
 ```text
 neuro-network/
-  modules/
-    core_c/           # czyste C: alloc, tensor view, serialize wag, RNG własny
-    host_cxx/         # C++: pętla epok, CLI, konfiguracja eksperymentu
-    cpu_kernels/      # C/C++ + opcjonalny asm: fallback CPU / referencja
-    gpu_cuda/         # CUDA C++: własne kernele sieci na RTX 4090
-    common/           # nagłówki współdzielone (C ABI)
+  src/main/pl/softai/neuro/   # produkcja (neuron, host, cpu, gpu, …)
+  src/test/pl/softai/neuro/   # testy — te same pakiety
   docs/
 ```
 
-Każdy moduł może rosnąć osobno. Nowe funkcje = nowy moduł albo rozszerzenie istniejącego — **bez blokady „tylko jeden język”**.
+Szczegóły: [10-organizacja-src-i-branche.md](10-organizacja-src-i-branche.md).  
+Nowe funkcje = nowe pakiety / pliki pod `src/main` — **bez blokady „tylko jeden język”**.
 
 ### Który język do czego (praktyczna heurystyka)
 
@@ -118,4 +115,4 @@ Stack projektu:
 
 Jeden linker, wspólne nagłówki C ABI, osobne katalogi modułów.
 
-Następny krok po akceptacji: szkielet buildu (CMake) z pustymi modułami `core_c`, `host_cxx`, `gpu_cuda` i hello-kernelem na 4090.
+Następny krok implementacyjny (osobny branch): warstwa neuronów / CUDA pod `src/main/pl/softai/neuro/`.

@@ -2,30 +2,38 @@
 
 Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć → uczenie → rozbudowa.
 
-## Dokumentacja (z analizy PDF/RAR)
+## Layout
+
+```text
+src/main/pl/softai/neuro/...   # kod produkcyjny (pakiety SoftAI)
+src/test/pl/softai/neuro/...   # testy (te same pakiety)
+docs/                          # dokumentacja
+```
+
+## Dokumentacja
 
 | Plik | Temat |
 |------|--------|
-| [docs/00-zrodla.md](docs/00-zrodla.md) | Jakie materiały z Downloads zostały przeanalizowane |
-| [docs/01-czym-sa-sieci-neuronowe.md](docs/01-czym-sa-sieci-neuronowe.md) | Na czym polegają sieci neuronowe |
-| [docs/02-zasady.md](docs/02-zasady.md) | Pięć podstaw: węzeł, łączność, propagacja, uczenie, embedding |
-| [docs/03-uczenie-i-rozbudowa.md](docs/03-uczenie-i-rozbudowa.md) | Uczenie i dodawanie funkcjonalności |
-| [docs/04-wybor-jezyka.md](docs/04-wybor-jezyka.md) | Stack mieszany: **C + C++ + asm + CUDA C++** |
-| [docs/05-architektura-modulow.md](docs/05-architektura-modulow.md) | Podział modułów i kontrakty ABI |
-| [docs/06-plan-startu.md](docs/06-plan-startu.md) | **Od czego zaczynamy:** pojedynczy neuron (CPU/C) |
-| [docs/07-zasady-gof-i-flagi.md](docs/07-zasady-gof-i-flagi.md) | **GoF + zero flip-flagów** (w C/asm: analog GoF) |
-| [docs/08-jak-robimy-neuron.md](docs/08-jak-robimy-neuron.md) | **Jak robimy neuron:** model, GoF, API C, pliki |
-| [docs/09-pakiet-pl-softai-neuro.md](docs/09-pakiet-pl-softai-neuro.md) | Pakiet SoftAI: **`pl.softai.neuro`** / **`...neuron`** |
+| [docs/00-zrodla.md](docs/00-zrodla.md) | Źródła z Downloads |
+| [docs/01-czym-sa-sieci-neuronowe.md](docs/01-czym-sa-sieci-neuronowe.md) | Czym są sieci neuronowe |
+| [docs/02-zasady.md](docs/02-zasady.md) | Pięć podstaw |
+| [docs/03-uczenie-i-rozbudowa.md](docs/03-uczenie-i-rozbudowa.md) | Uczenie i rozbudowa |
+| [docs/04-wybor-jezyka.md](docs/04-wybor-jezyka.md) | C + C++ + asm + CUDA |
+| [docs/05-architektura-modulow.md](docs/05-architektura-modulow.md) | Moduły / pakiety |
+| [docs/06-plan-startu.md](docs/06-plan-startu.md) | Plan startu |
+| [docs/07-zasady-gof-i-flagi.md](docs/07-zasady-gof-i-flagi.md) | GoF + zero flip-flagów |
+| [docs/08-jak-robimy-neuron.md](docs/08-jak-robimy-neuron.md) | Jak robimy neuron |
+| [docs/09-pakiet-pl-softai-neuro.md](docs/09-pakiet-pl-softai-neuro.md) | Pakiet `pl.softai.neuro` |
+| [docs/10-organizacja-src-i-branche.md](docs/10-organizacja-src-i-branche.md) | **`src/main` / `src/test` + branche** |
 
 ## Założenia
 
 - Własne neurony i sieci — od zera.
-- Bez bibliotek implementujących neurony / sieci / autograd (w tym bez cuDNN).
-- GPU-first: **CUDA** na laptopie w LAN z **RTX 4090 16 GB**.
-- Wielomodułowo: **czyste C**, **C++**, **C++/asm**, **CUDA C++** — według potrzeby modułu.
-- Pakiet: **`pl.softai.neuro`**, domena neuronu: **`pl.softai.neuro.neuron`** (nie ogólne `entity`).
-- Granice między językami przez stabilne **C ABI** (`pl_softai_neuro_`).
-- **Żadnych flip-flagów**; warianty przez **wzorce GoF** (w C/asm — organizacja analogiczna do GoF).
+- Bez bibliotek NN / autograd / cuDNN.
+- GPU-first: CUDA na RTX 4090 16 GB (LAN).
+- Pakiet: **`pl.softai.neuro`** (`src/main|test/pl/softai/neuro/...`).
+- GoF, zero flip-flagów.
+- **Zmiany w kodzie na osobnych branchach** → merge do `develop` / `master`.
 
 ## Build (neuron)
 
@@ -37,5 +45,5 @@ ctest --test-dir build --output-on-failure
 
 ## Status
 
-Neuron: forward + uczenie (perceptron / delta, Command + Strategy) w `pl.softai.neuro.neuron`.  
-Następny krok: warstwa N neuronów.
+Neuron (forward + uczenie) w `src/main/pl/softai/neuro/neuron/`.  
+Następny krok (osobny branch): warstwa N neuronów.

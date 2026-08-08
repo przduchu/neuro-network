@@ -16,10 +16,10 @@ Tak zaczynają też materiały źródłowe projektu (Pfeifer, USM, DHS): najpier
 
 | Krok | Zakres | Moduł (docelowo) | Cel |
 |------|--------|------------------|-----|
-| 1 | 1 neuron, tylko **forward** | `core_c` (`pl.softai.neuro.neuron`) | wejścia → wagi → \(h=\sum w_i x_i + b\) → aktywacja → wyjście |
-| 2 | reguła uczenia (perceptron / delta) | `core_c` | pojedynczy neuron „uczy się” |
-| 3 | warstwa N neuronów | `core_c` (+ host) | łączność, wspólne wejście |
-| 4 | 2–3 warstwy + własny backprop | `core_c` / `host_cxx` | sieć nadzorowana od zera |
+| 1 | 1 neuron, tylko **forward** | `pl.softai.neuro.neuron` | wejścia → wagi → \(h=\sum w_i x_i + b\) → aktywacja → wyjście |
+| 2 | reguła uczenia (perceptron / delta) | `pl.softai.neuro.neuron` | pojedynczy neuron „uczy się” |
+| 3 | warstwa N neuronów | `pl.softai.neuro` (+ host) | łączność, wspólne wejście |
+| 4 | 2–3 warstwy + własny backprop | neuron + host | sieć nadzorowana od zera |
 | 5 | ten sam kontrakt na CUDA | `gpu_cuda` | obliczenia na RTX 4090 |
 | 6 | opcjonalny asm / SIMD | `cpu_kernels` | optymalizacja po profilowaniu |
 
