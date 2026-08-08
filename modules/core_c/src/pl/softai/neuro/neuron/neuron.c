@@ -1,0 +1,81 @@
+#include <stdlib.h>
+#include <string.h>
+
+#include <pl/softai/neuro/neuron/neuron.h>
+
+struct pl_softai_neuro_neuron {
+    size_t input_count;
+    float *weights;
+    float bias;
+    pl_softai_neuro_activation activation;
+};
+
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
+    size_t input_count,
+    const float *weights,
+    float bias,
+    pl_softai_neuro_activation activation)
+{
+    pl_softai_neuro_neuron *neuron;
+    float *weights_copy;
+
+    if (input_count == 0U || weights == NULL || activation.apply == NULL) {
+        return NULL;
+    }
+
+    neuron = (pl_softai_neuro_neuron *)malloc(sizeof(*neuron));
+    if (neuron == NULL) {
+        return NULL;
+    }
+
+    weights_copy = (float *)malloc(input_count * sizeof(float));
+    if (weights_copy == NULL) {
+        free(neuron);
+        return NULL;
+    }
+
+    memcpy(weights_copy, weights, input_count * sizeof(float));
+
+    neuron->input_count = input_count;
+    neuron->weights = weights_copy;
+    neuron->bias = bias;
+    neuron->activation = activation;
+    return neuron;
+}
+
+void pl_softai_neuro_neuron_destroy(pl_softai_neuro_neuron *neuron)
+{
+    if (neuron == NULL) {
+        return;
+    }
+    free(neuron->weights);
+    free(neuron);
+}
+
+float pl_softai_neuro_neuron_forward(
+    const pl_softai_neuro_neuron *neuron,
+    const float *inputs,
+    size_t input_count)
+{
+    size_t i;
+    float h;
+
+    if (neuron == NULL || inputs == NULL || input_count != neuron->input_count) {
+        return 0.0f;
+    }
+
+    h = neuron->bias;
+    for (i = 0; i < input_count; ++i) {
+        h += neuron->weights[i] * inputs[i];
+    }
+
+    return neuron->activation.apply(h, neuron->activation.ctx);
+}
+
+size_t pl_softai_neuro_neuron_input_count(const pl_softai_neuro_neuron *neuron)
+{
+    if (neuron == NULL) {
+        return 0U;
+    }
+    return neuron->input_count;
+}

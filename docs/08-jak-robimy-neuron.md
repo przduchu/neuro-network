@@ -43,7 +43,7 @@ Na etapie 0: tylko **forward**. Uczenie (zmiana wag) = osobny krok później, ni
 
 ## Organizacja w czystym C (analog GoF)
 
-Pakiet: **`pl.softai.neuro.core`** — szczegóły organizacji: [09-pakiet-pl-softai-neuro.md](09-pakiet-pl-softai-neuro.md).
+Pakiet: **`pl.softai.neuro.neuron`** (zamiast ogólnego `entity`) — [09-pakiet-pl-softai-neuro.md](09-pakiet-pl-softai-neuro.md).
 
 ### Typy (szkic API)
 
@@ -113,24 +113,24 @@ Nowa aktywacja = **nowy plik + nowa fabryka**, bez edycji ciała `pl_softai_neur
 
 ## Co będzie w repozytorium (etap 0)
 
-Proponowany układ plików (pakiet SoftAI):
+Układ plików (zaimplementowany):
 
 ```text
 modules/
   core_c/
-    include/pl/softai/neuro/core/
-      neuron.h              # publiczne C ABI
-      activation.h          # typ strategii
-    src/pl/softai/neuro/core/
-      neuron.c              # forward, destroy, create bazowe
-      neuron_factory.c      # Factory Method: create_step / create_sigmoid
-      activation_step.c     # Strategy: próg
-      activation_sigmoid.c  # Strategy: sigmoida
+    include/pl/softai/neuro/neuron/
+      neuron.h
+      activation.h
+    src/pl/softai/neuro/neuron/
+      neuron.c
+      neuron_factory.c
+      activation_step.c
+      activation_sigmoid.c
     tests/
-      test_neuron_forward.c # ręczne wagi, znane x → oczekiwane y
+      test_neuron_forward.c
 ```
 
-Build (docelowo CMake): target `core_c` + mały binary testowy.  
+Build: CMake, library `pl_softai_neuro_neuron` + test `test_neuron_forward`.  
 **Bez** CUDA, asm, zewnętrznych libek NN.
 
 ### Co robi test referencyjny
@@ -165,5 +165,5 @@ Build (docelowo CMake): target `core_c` + mały binary testowy.
 
 ## Status
 
-Opis obowiązujący przed pierwszą implementacją.  
-Następny krok: kod w `modules/core_c/` pod `pl/softai/neuro/core/` zgodnie z tym dokumentem i [09-pakiet-pl-softai-neuro.md](09-pakiet-pl-softai-neuro.md).
+Etap 0 (forward) **zaimplementowany** w `pl.softai.neuro.neuron`.  
+Następny krok: reguła uczenia (Command / osobna operacja), bez flip-flagów.

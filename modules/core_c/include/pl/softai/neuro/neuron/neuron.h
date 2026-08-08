@@ -1,0 +1,57 @@
+#ifndef PL_SOFTAI_NEURO_NEURON_NEURON_H
+#define PL_SOFTAI_NEURO_NEURON_NEURON_H
+
+#include <stddef.h>
+
+#include <pl/softai/neuro/neuron/activation.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct pl_softai_neuro_neuron pl_softai_neuro_neuron;
+
+/**
+ * Factory Method (GoF): neuron with step activation strategy.
+ * Copies weights; returns NULL on invalid args or allocation failure.
+ */
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_step(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
+/**
+ * Factory Method (GoF): neuron with sigmoid activation strategy.
+ */
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create_sigmoid(
+    size_t input_count,
+    const float *weights,
+    float bias);
+
+/**
+ * Create with an injected activation strategy (still no flip-flags).
+ */
+pl_softai_neuro_neuron *pl_softai_neuro_neuron_create(
+    size_t input_count,
+    const float *weights,
+    float bias,
+    pl_softai_neuro_activation activation);
+
+void pl_softai_neuro_neuron_destroy(pl_softai_neuro_neuron *neuron);
+
+/**
+ * Forward: y = g(sum_i w_i * x_i + b).
+ * Returns 0 and does nothing useful if args invalid; prefer checking create.
+ */
+float pl_softai_neuro_neuron_forward(
+    const pl_softai_neuro_neuron *neuron,
+    const float *inputs,
+    size_t input_count);
+
+size_t pl_softai_neuro_neuron_input_count(const pl_softai_neuro_neuron *neuron);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* PL_SOFTAI_NEURO_NEURON_NEURON_H */

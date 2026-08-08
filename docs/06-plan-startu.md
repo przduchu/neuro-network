@@ -16,7 +16,7 @@ Tak zaczynają też materiały źródłowe projektu (Pfeifer, USM, DHS): najpier
 
 | Krok | Zakres | Moduł (docelowo) | Cel |
 |------|--------|------------------|-----|
-| 1 | 1 neuron, tylko **forward** | `core_c` (`pl.softai.neuro.core`) | wejścia → wagi → \(h=\sum w_i x_i + b\) → aktywacja → wyjście |
+| 1 | 1 neuron, tylko **forward** | `core_c` (`pl.softai.neuro.neuron`) | wejścia → wagi → \(h=\sum w_i x_i + b\) → aktywacja → wyjście |
 | 2 | reguła uczenia (perceptron / delta) | `core_c` | pojedynczy neuron „uczy się” |
 | 3 | warstwa N neuronów | `core_c` (+ host) | łączność, wspólne wejście |
 | 4 | 2–3 warstwy + własny backprop | `core_c` / `host_cxx` | sieć nadzorowana od zera |
@@ -32,4 +32,5 @@ Zasady GoF / zero flag: [07-zasady-gof-i-flagi.md](07-zasady-gof-i-flagi.md).
 
 ## Status
 
-Ustalenia zaakceptowane. Następna praca implementacyjna = **krok 1** wg `docs/08-jak-robimy-neuron.md`.
+Krok 1 (forward neuronu) zrobiony w `pl.softai.neuro.neuron`.  
+Następny: **krok 2** — reguła uczenia.

@@ -25,15 +25,27 @@ Dotyczy to układu katalogów, przestrzeni nazw C++, prefiksów symboli C oraz p
 | Python (gdy kiedyś binding) | `pl.softai.neuro` |
 | Java (gdy kiedyś binding) | `pl.softai.neuro` |
 
-Podpakiety (modułowe), bez flip-flagów — osobne obszary odpowiedzialności:
+### Segment domenowy: `neuron` (nie ogólne `entity`)
+
+Rozważane było `...entity` jako „encje domenowe”. W sieciach neuronowych najbardziej pasuje wprost:
+
+```text
+pl.softai.neuro.neuron
+```
+
+- literatura (Pfeifer/USM): *neuron / unit / node* — nie „entity”,
+- nazwa pakietu = rzecz, którą budujemy,
+- unika pustego warstwy `entity` bez znaczenia NN.
 
 | Podpakiet | Rola | Moduł build |
 |-----------|------|-------------|
 | `pl.softai.neuro.common` | typy, błędy, layout | `common` |
-| `pl.softai.neuro.core` | neuron, fabryki, strategie aktywacji (C) | `core_c` |
+| `pl.softai.neuro.neuron` | sztuczny neuron, strategie aktywacji, fabryki | `core_c` |
 | `pl.softai.neuro.host` | orchestracja, CLI, trening (C++) | `host_cxx` |
 | `pl.softai.neuro.cpu` | kernele CPU / asm | `cpu_kernels` |
 | `pl.softai.neuro.gpu` | kernele CUDA | `gpu_cuda` |
+
+(`pl.softai.neuro.core` jako nazwa pakietu kodu neuronu — **wycofane** na rzecz `...neuron`.)
 
 ---
 
@@ -46,11 +58,11 @@ neuro-network/
     common/
       include/pl/softai/neuro/common/
       src/pl/softai/neuro/common/
-    core_c/
-      include/pl/softai/neuro/core/
+    core_c/                                    # target build; pakiet = neuron
+      include/pl/softai/neuro/neuron/
         neuron.h
         activation.h
-      src/pl/softai/neuro/core/
+      src/pl/softai/neuro/neuron/
         neuron.c
         neuron_factory.c
         activation_step.c
@@ -71,7 +83,7 @@ neuro-network/
 Include w kodzie:
 
 ```c
-#include <pl/softai/neuro/core/neuron.h>
+#include <pl/softai/neuro/neuron/neuron.h>
 ```
 
 ```cpp
@@ -85,9 +97,7 @@ namespace host {
 
 ---
 
-## Prefiks C ABI (przykład neuronu)
-
-Zamiast krótkiego `nn_*` w publicznym API używamy pakietu SoftAI:
+## Prefiks C ABI (neuron)
 
 ```c
 typedef struct pl_softai_neuro_neuron pl_softai_neuro_neuron;
@@ -112,7 +122,7 @@ Wewnątrz plików `.c` wolno używać krótkich nazw lokalnych (`static`); **eks
 W C++ opakowania mogą być krótsze w namespace:
 
 ```cpp
-namespace pl::softai::neuro::core {
+namespace pl::softai::neuro::neuron {
   // cienkie RAII nad C ABI, bez flip-flagów
 }
 ```
@@ -125,8 +135,8 @@ namespace pl::softai::neuro::core {
 2. Publiczne symbole C: zawsze `pl_softai_neuro_...`.
 3. C++: zawsze w `pl::softai::neuro` (ew. podnamespace modułu).
 4. GoF i brak flip-flagów bez zmian — patrz [07-zasady-gof-i-flagi.md](07-zasady-gof-i-flagi.md).
-5. Szczegóły neuronu: [08-jak-robimy-neuron.md](08-jak-robimy-neuron.md) (nazwy API = ten pakiet).
+5. Szczegóły neuronu: [08-jak-robimy-neuron.md](08-jak-robimy-neuron.md).
 
 ## Status
 
-Konwencja pakietu obowiązuje od tej chwili dla całej organizacji kodu `neuro-network`.
+Konwencja pakietu obowiązuje; implementacja neuronu żyje w `pl.softai.neuro.neuron`.

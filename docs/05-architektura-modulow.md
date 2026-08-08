@@ -14,7 +14,7 @@ Szczegóły ścieżek, namespace i prefiksów C: [09-pakiet-pl-softai-neuro.md](
 | Moduł | Pakiet | Język | Odpowiedzialność |
 |-------|--------|-------|------------------|
 | `common` | `pl.softai.neuro.common` | nagłówki C | wspólne typy, kody błędów, layout buforów |
-| `core_c` | `pl.softai.neuro.core` | C | neuron, strategie aktywacji, fabryki, później warstwy |
+| `core_c` | `pl.softai.neuro.neuron` | C | sztuczny neuron, strategie aktywacji, fabryki; później warstwy |
 | `host_cxx` | `pl.softai.neuro.host` | C++ | CLI, konfiguracja, pętla treningu, staging danych |
 | `cpu_kernels` | `pl.softai.neuro.cpu` | C/C++ (+ asm) | referencyjna implementacja CPU, opcjonalne SIMD/asm |
 | `gpu_cuda` | `pl.softai.neuro.gpu` | CUDA C++ | własne kernele na RTX 4090 |
