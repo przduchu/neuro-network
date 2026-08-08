@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <cstring>
 
+#include <pl/softai/neuro/gpu/gpu_backend.h>
 #include <pl/softai/neuro/mlp/mlp.h>
 #include <pl/softai/neuro/serialize/weights.h>
 
@@ -9,10 +10,28 @@ static void usage(const char *argv0)
 {
     std::fprintf(stderr,
                  "Usage:\n"
+                 "  %s devices\n"
                  "  %s train-xor [--epochs N] [--out PATH]\n"
                  "  %s infer --weights PATH --x a b\n",
                  argv0,
+                 argv0,
                  argv0);
+}
+
+static int cmd_devices(void)
+{
+    pl_softai_neuro_gpu_device_info info;
+    pl_softai_neuro_gpu_probe(&info);
+    std::printf("backend=%s\n", info.backend_id);
+    std::printf("available=%d\n", info.available);
+    std::printf("device_count=%d\n", info.device_count);
+    std::printf("device_index=%d\n", info.device_index);
+    std::printf("name=%s\n", info.name);
+    std::printf("sm=%d (%d.%d)\n", info.sm, info.compute_major, info.compute_minor);
+    std::printf("total_memory_bytes=%llu\n",
+                (unsigned long long)info.total_memory_bytes);
+    std::printf("recommended_threads=%d\n", info.recommended_threads);
+    return 0;
 }
 
 static int cmd_train_xor(int argc, char **argv)
@@ -108,6 +127,9 @@ int main(int argc, char **argv)
     if (argc < 2) {
         usage(argv[0]);
         return 1;
+    }
+    if (std::strcmp(argv[1], "devices") == 0) {
+        return cmd_devices();
     }
     if (std::strcmp(argv[1], "train-xor") == 0) {
         return cmd_train_xor(argc, argv);

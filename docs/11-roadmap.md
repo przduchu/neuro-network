@@ -7,7 +7,7 @@
 | 3 | Testy uczenia | `src/test/.../neuron` | done |
 | 4 | Warstwa N neuronów (Composite) | `pl.softai.neuro.layer` | done |
 | 5 | MLP 2–3 warstwy + własny backprop | `pl.softai.neuro.mlp` | done |
-| 6 | CUDA na RTX 4090 — ten sam kontrakt | `pl.softai.neuro.gpu` | done (stub tu; pełne `.cu` na hoście z CUDA) |
+| 6 | CUDA + auto-detect GPU | `pl.softai.neuro.gpu` | done — [12-gpu-auto-detect.md](12-gpu-auto-detect.md) |
 | 7 | Asm/SIMD po profilowaniu | `pl.softai.neuro.cpu` | done (NEON + profil w teście) |
 | 8 | Serializacja wag, więcej aktywacji, CLI host C++ | serialize / neuron / host | done |
 

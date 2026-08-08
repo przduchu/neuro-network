@@ -26,6 +26,7 @@ docs/                          # dokumentacja
 | [docs/09-pakiet-pl-softai-neuro.md](docs/09-pakiet-pl-softai-neuro.md) | Pakiet `pl.softai.neuro` |
 | [docs/10-organizacja-src-i-branche.md](docs/10-organizacja-src-i-branche.md) | **`src/main` / `src/test` + branche** |
 | [docs/11-roadmap.md](docs/11-roadmap.md) | Roadmap: layer → MLP → CUDA → … |
+| [docs/12-gpu-auto-detect.md](docs/12-gpu-auto-detect.md) | Auto-detekcja GPU (CMake + runtime) |
 
 ## Założenia
 
@@ -51,6 +52,7 @@ Szczegóły: [docs/11-roadmap.md](docs/11-roadmap.md).
 
 ```bash
 # CLI
+./build/neuro_cli devices   # auto-detect GPU / backend
 ./build/neuro_cli train-xor --epochs 3500 --out xor.weights
 ./build/neuro_cli infer --weights xor.weights --x 0 1
 ```
