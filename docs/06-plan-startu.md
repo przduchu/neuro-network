@@ -32,5 +32,6 @@ Zasady GoF / zero flag: [07-zasady-gof-i-flagi.md](07-zasady-gof-i-flagi.md).
 
 ## Status
 
-Kroki 1–2 zrobione: forward + uczenie (perceptron / delta) w `pl.softai.neuro.neuron`.  
-Następny: **krok 3** — warstwa N neuronów.
+Kroki 1–4: neuron, uczenie, testy uczenia, **warstwa Composite** (`pl.softai.neuro.layer`).  
+Pełny backlog: [11-roadmap.md](11-roadmap.md).  
+Następny: MLP + własny backprop.

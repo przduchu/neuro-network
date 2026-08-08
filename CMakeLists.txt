@@ -18,6 +18,8 @@ add_library(pl_softai_neuro_neuron STATIC
     ${NN_MAIN_DIR}/pl/softai/neuro/neuron/learn.c
     ${NN_MAIN_DIR}/pl/softai/neuro/neuron/learn_perceptron.c
     ${NN_MAIN_DIR}/pl/softai/neuro/neuron/learn_delta.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_factory.c
 )
 
 target_include_directories(pl_softai_neuro_neuron
@@ -45,3 +47,6 @@ nn_add_test(test_neuron_learn_delta
 
 nn_add_test(test_neuron_learn_command
     ${NN_TEST_DIR}/pl/softai/neuro/neuron/test_neuron_learn_command.c)
+
+nn_add_test(test_layer_forward
+    ${NN_TEST_DIR}/pl/softai/neuro/layer/test_layer_forward.c)

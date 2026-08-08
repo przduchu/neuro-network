@@ -25,6 +25,7 @@ docs/                          # dokumentacja
 | [docs/08-jak-robimy-neuron.md](docs/08-jak-robimy-neuron.md) | Jak robimy neuron |
 | [docs/09-pakiet-pl-softai-neuro.md](docs/09-pakiet-pl-softai-neuro.md) | Pakiet `pl.softai.neuro` |
 | [docs/10-organizacja-src-i-branche.md](docs/10-organizacja-src-i-branche.md) | **`src/main` / `src/test` + branche** |
+| [docs/11-roadmap.md](docs/11-roadmap.md) | Roadmap: layer → MLP → CUDA → … |
 
 ## Założenia
 
@@ -45,6 +46,6 @@ ctest --test-dir build --output-on-failure
 
 ## Status
 
-Neuron (forward + uczenie) w `src/main/pl/softai/neuro/neuron/`.  
-Testy uczenia: `src/test/pl/softai/neuro/neuron/test_neuron_learn_*.c`.  
-Następny krok (osobny branch): warstwa N neuronów.
+Neuron + **warstwa Composite** (`pl.softai.neuro.layer`).  
+Roadmap: [docs/11-roadmap.md](docs/11-roadmap.md).  
+Następny krok (osobny branch): MLP + własny backprop.
