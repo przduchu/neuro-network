@@ -23,6 +23,9 @@ int main(void)
     pl_softai_neuro_test_expect(
         "abi version",
         pl_softai_neuro_engine_abi_version() != NULL);
+    pl_softai_neuro_test_expect(
+        "abi 1.1.0",
+        strcmp(pl_softai_neuro_engine_abi_version(), "1.1.0") == 0);
 
     engine = pl_softai_neuro_engine_create(sizes, 3, 11U);
     pl_softai_neuro_test_expect("create", engine != NULL);
@@ -37,13 +40,26 @@ int main(void)
         pl_softai_neuro_engine_forward(engine, x, 8, &y, 1) == 0);
     pl_softai_neuro_test_expect("y in (0,1)", y > 0.f && y < 1.f);
 
-    for (i = 0; i < 80; ++i) {
+    for (i = 0; i < 40; ++i) {
         pl_softai_neuro_test_expect(
             "train",
             pl_softai_neuro_engine_train_sgd(engine, x, 8, &t, 1, 0.4f) == 0);
     }
     {
+        float batch_x[16];
+        float batch_t[2];
         float y2 = 0.f;
+        int j;
+        for (j = 0; j < 8; ++j) {
+            batch_x[j] = x[j];
+            batch_x[8 + j] = x[j] * 0.9f;
+        }
+        batch_t[0] = 1.f;
+        batch_t[1] = 1.f;
+        pl_softai_neuro_test_expect(
+            "train_batch",
+            pl_softai_neuro_engine_train_sgd_batch(
+                engine, batch_x, 2, 8, batch_t, 1, 0.4f) == 0);
         pl_softai_neuro_engine_forward(engine, x, 8, &y2, 1);
         pl_softai_neuro_test_expect("trained toward 1", y2 > y);
     }

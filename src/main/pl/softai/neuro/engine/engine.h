@@ -59,6 +59,20 @@ int pl_softai_neuro_engine_train_sgd(
     size_t target_count,
     float learning_rate);
 
+/**
+ * Batch SGD: row-major x_batch[n_samples * input_dim], targets[n_samples * output_dim].
+ * Facade over sequential train_sgd steps (Bridge point for future fused kernels).
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_train_sgd_batch(
+    pl_softai_neuro_engine *engine,
+    const float *x_batch,
+    size_t n_samples,
+    size_t input_dim,
+    const float *targets,
+    size_t output_dim,
+    float learning_rate);
+
 int pl_softai_neuro_engine_save(
     const pl_softai_neuro_engine *engine,
     const char *path);
