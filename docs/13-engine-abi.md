@@ -6,6 +6,8 @@
 
 - neuro-network **nie zna** tickerów, Bible, Mongo, EV/Kelly.
 - Semantyka cech i etykiet żyje w projekcie adaptera (np. `trader-neuro`).
+- Kierunek: adapter może zależeć od tego ABI; **neuro-network nigdy nie zależy**
+  od `trader-neuro` (ani `trader-core`).
 
 ## API (C)
 
