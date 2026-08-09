@@ -88,6 +88,46 @@ int pl_softai_neuro_engine_train_sgd(
         engine->mlp, x, x_count, targets, target_count, learning_rate);
 }
 
+int pl_softai_neuro_engine_train_sgd_batch(
+    pl_softai_neuro_engine *engine,
+    const float *x_batch,
+    size_t n_samples,
+    size_t input_dim,
+    const float *targets,
+    size_t output_dim,
+    float learning_rate)
+{
+    size_t i;
+    int rc;
+
+    if (engine == NULL || engine->mlp == NULL || x_batch == NULL || targets == NULL) {
+        return 1;
+    }
+    if (n_samples == 0U || input_dim == 0U || output_dim == 0U) {
+        return 1;
+    }
+    if (pl_softai_neuro_mlp_input_count(engine->mlp) != input_dim) {
+        return 1;
+    }
+    if (pl_softai_neuro_mlp_output_count(engine->mlp) != output_dim) {
+        return 1;
+    }
+
+    for (i = 0U; i < n_samples; ++i) {
+        rc = pl_softai_neuro_mlp_train_sgd(
+            engine->mlp,
+            x_batch + (i * input_dim),
+            input_dim,
+            targets + (i * output_dim),
+            output_dim,
+            learning_rate);
+        if (rc != 0) {
+            return rc;
+        }
+    }
+    return 0;
+}
+
 int pl_softai_neuro_engine_save(
     const pl_softai_neuro_engine *engine,
     const char *path)

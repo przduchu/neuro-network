@@ -14,11 +14,12 @@
 | `engine_create(sizes, n, seed)` | Factory: sigmoid MLP `[in, h…, out]` |
 | `engine_forward(e, x, n, y, m)` | Inferencja |
 | `engine_train_sgd(e, x, n, t, m, η)` | Jeden krok uczenia |
+| `engine_train_sgd_batch(e, X, N, in, T, out, η)` | Batch SGD (row-major) |
 | `engine_save` / `engine_load` | Wagi (format V2) |
 | `engine_input_dim` / `engine_output_dim` | Wymiary |
 
 Header: `src/main/pl/softai/neuro/engine/engine.h`  
-ABI version: `pl_softai_neuro_engine_abi_version()` → **1.0.0**
+ABI version: `pl_softai_neuro_engine_abi_version()` → **1.1.0**
 
 ## Biblioteka współdzielona
 
