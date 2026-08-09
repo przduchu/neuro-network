@@ -1,0 +1,49 @@
+# Engine ABI — kontrakt dla adapterów zewnętrznych
+
+## Zasada
+
+`pl.softai.neuro.engine` to **Facade** nad MLP: tylko wektory `float`.
+
+- neuro-network **nie zna** tickerów, Bible, Mongo, EV/Kelly.
+- Semantyka cech i etykiet żyje w projekcie adaptera (np. `trader-neuro`).
+
+## API (C)
+
+| Funkcja | Rola |
+|---------|------|
+| `engine_create(sizes, n, seed)` | Factory: sigmoid MLP `[in, h…, out]` |
+| `engine_forward(e, x, n, y, m)` | Inferencja |
+| `engine_train_sgd(e, x, n, t, m, η)` | Jeden krok uczenia |
+| `engine_save` / `engine_load` | Wagi (format V2) |
+| `engine_input_dim` / `engine_output_dim` | Wymiary |
+
+Header: `src/main/pl/softai/neuro/engine/engine.h`
+
+## Biblioteka współdzielona
+
+CMake buduje też `libpl_softai_neuro` (SHARED), pod ctypes / FFI:
+
+```text
+build/libpl_softai_neuro.dylib   # macOS
+build/libpl_softai_neuro.so      # Linux
+```
+
+## Przykładowa topologia (bez domeny)
+
+Adapter decyduje o `N`. Rdzeń przyjmuje np.:
+
+```text
+sizes = [N, 16, 1]     # challenger A
+sizes = [N, 32, 16, 1] # challenger B
+```
+
+Wyście `1` + sigmoid → wartość w (0,1). Znaczenie (np. P) nadaje wyłącznie adapter.
+
+## GoF
+
+| Wzorzec | Gdzie |
+|---------|--------|
+| Facade | `engine.*` |
+| Factory Method | `engine_create` → MLP sigmoid |
+| Command / Template Method | `train_sgd` → MLP train |
+| Adapter (poza tym repo) | `trader-neuro` mapuje domenę ↔ float[] |

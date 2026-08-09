@@ -27,6 +27,7 @@ docs/                          # dokumentacja
 | [docs/10-organizacja-src-i-branche.md](docs/10-organizacja-src-i-branche.md) | **`src/main` / `src/test` + branche** |
 | [docs/11-roadmap.md](docs/11-roadmap.md) | Roadmap: layer → MLP → CUDA → … |
 | [docs/12-gpu-auto-detect.md](docs/12-gpu-auto-detect.md) | Auto-detekcja GPU (CMake + runtime) |
+| [docs/13-engine-abi.md](docs/13-engine-abi.md) | **Facade ABI** dla adapterów zewnętrznych |
 
 ## Założenia
 

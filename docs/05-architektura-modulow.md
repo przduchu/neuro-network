@@ -25,6 +25,7 @@ Root pakietu: **`pl.softai.neuro`**.
 | `pl.softai.neuro.cpu` | C (+ NEON) | dot product | `src/main/pl/softai/neuro/cpu/` |
 | `pl.softai.neuro.gpu` | CUDA / none (Strategy+Factory+Facade) | dense linear | `src/main/pl/softai/neuro/gpu/` |
 | `pl.softai.neuro.layer` compute | Bridge CPU/GPU | layer forward | `layer_compute_*.c` |
+| `pl.softai.neuro.engine` | Facade ABI (float[] only) | create/forward/train/save | `engine/` |
 
 ## Kontrakty między językami
 

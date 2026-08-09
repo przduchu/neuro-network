@@ -29,6 +29,7 @@ set(NN_CORE_SOURCES
     ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_compute_factory.c
     ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp.c
     ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp_train_sgd.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/engine/engine.c
     ${NN_MAIN_DIR}/pl/softai/neuro/serialize/weights.c
     ${NN_MAIN_DIR}/pl/softai/neuro/cpu/dot_scalar.c
 )
@@ -68,6 +69,15 @@ if(NN_HAS_CUDA)
     set_target_properties(pl_softai_neuro PROPERTIES CUDA_ARCHITECTURES "${NN_CUDA_ARCHITECTURES}")
 endif()
 
+# Shared library for external adapters (ctypes / FFI) — same sources, domain-free ABI.
+add_library(pl_softai_neuro_shared SHARED ${NN_CORE_SOURCES})
+target_include_directories(pl_softai_neuro_shared PUBLIC ${NN_MAIN_DIR})
+target_link_libraries(pl_softai_neuro_shared PUBLIC m)
+set_target_properties(pl_softai_neuro_shared PROPERTIES OUTPUT_NAME pl_softai_neuro)
+if(NN_HAS_CUDA)
+    set_target_properties(pl_softai_neuro_shared PROPERTIES CUDA_ARCHITECTURES "${NN_CUDA_ARCHITECTURES}")
+endif()
+
 # Keep old target name as alias for existing docs/scripts.
 add_library(pl_softai_neuro_neuron ALIAS pl_softai_neuro)
 
@@ -101,6 +111,8 @@ nn_add_test(test_mlp_xor
     ${NN_TEST_DIR}/pl/softai/neuro/mlp/test_mlp_xor.c)
 nn_add_test(test_mlp_train_command
     ${NN_TEST_DIR}/pl/softai/neuro/mlp/test_mlp_train_command.c)
+nn_add_test(test_engine_abi
+    ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_abi.c)
 nn_add_test(test_weights_roundtrip
     ${NN_TEST_DIR}/pl/softai/neuro/serialize/test_weights_roundtrip.c)
 nn_add_test(test_dot_neon

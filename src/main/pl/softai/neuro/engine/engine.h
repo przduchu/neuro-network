@@ -1,0 +1,66 @@
+#ifndef PL_SOFTAI_NEURO_ENGINE_ENGINE_H
+#define PL_SOFTAI_NEURO_ENGINE_ENGINE_H
+
+#include <stddef.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/**
+ * Facade (GoF): domain-free numeric engine over MLP.
+ * Contract for external adapters: float vectors only — no ticker/domain types.
+ *
+ * Package: pl.softai.neuro.engine
+ * See docs/13-engine-abi.md
+ */
+typedef struct pl_softai_neuro_engine pl_softai_neuro_engine;
+
+/**
+ * Factory Method: sigmoid MLP with given layer sizes.
+ * sizes: [input, h1, ..., output], size_count >= 2.
+ */
+pl_softai_neuro_engine *pl_softai_neuro_engine_create(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed);
+
+void pl_softai_neuro_engine_destroy(pl_softai_neuro_engine *engine);
+
+size_t pl_softai_neuro_engine_input_dim(const pl_softai_neuro_engine *engine);
+size_t pl_softai_neuro_engine_output_dim(const pl_softai_neuro_engine *engine);
+
+/**
+ * Forward: x[input_dim] -> y[output_dim].
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_forward(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    float *y,
+    size_t y_capacity);
+
+/**
+ * One SGD train step (Command under the hood).
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_train_sgd(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate);
+
+int pl_softai_neuro_engine_save(
+    const pl_softai_neuro_engine *engine,
+    const char *path);
+
+pl_softai_neuro_engine *pl_softai_neuro_engine_load(const char *path);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* PL_SOFTAI_NEURO_ENGINE_ENGINE_H */

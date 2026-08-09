@@ -1,0 +1,113 @@
+#include <stdlib.h>
+
+#include <pl/softai/neuro/engine/engine.h>
+#include <pl/softai/neuro/mlp/mlp.h>
+#include <pl/softai/neuro/serialize/weights.h>
+
+struct pl_softai_neuro_engine {
+    pl_softai_neuro_mlp *mlp;
+};
+
+pl_softai_neuro_engine *pl_softai_neuro_engine_create(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    pl_softai_neuro_engine *engine;
+    pl_softai_neuro_mlp *mlp;
+
+    mlp = pl_softai_neuro_mlp_create_sigmoid(sizes, size_count, seed);
+    if (mlp == NULL) {
+        return NULL;
+    }
+
+    engine = (pl_softai_neuro_engine *)malloc(sizeof(*engine));
+    if (engine == NULL) {
+        pl_softai_neuro_mlp_destroy(mlp);
+        return NULL;
+    }
+    engine->mlp = mlp;
+    return engine;
+}
+
+void pl_softai_neuro_engine_destroy(pl_softai_neuro_engine *engine)
+{
+    if (engine == NULL) {
+        return;
+    }
+    pl_softai_neuro_mlp_destroy(engine->mlp);
+    free(engine);
+}
+
+size_t pl_softai_neuro_engine_input_dim(const pl_softai_neuro_engine *engine)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 0U;
+    }
+    return pl_softai_neuro_mlp_input_count(engine->mlp);
+}
+
+size_t pl_softai_neuro_engine_output_dim(const pl_softai_neuro_engine *engine)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 0U;
+    }
+    return pl_softai_neuro_mlp_output_count(engine->mlp);
+}
+
+int pl_softai_neuro_engine_forward(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    float *y,
+    size_t y_capacity)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_forward(engine->mlp, x, x_count, y, y_capacity);
+}
+
+int pl_softai_neuro_engine_train_sgd(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_train_sgd(
+        engine->mlp, x, x_count, targets, target_count, learning_rate);
+}
+
+int pl_softai_neuro_engine_save(
+    const pl_softai_neuro_engine *engine,
+    const char *path)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_save_weights(engine->mlp, path);
+}
+
+pl_softai_neuro_engine *pl_softai_neuro_engine_load(const char *path)
+{
+    pl_softai_neuro_engine *engine;
+    pl_softai_neuro_mlp *mlp;
+
+    mlp = pl_softai_neuro_mlp_load_weights(path);
+    if (mlp == NULL) {
+        return NULL;
+    }
+
+    engine = (pl_softai_neuro_engine *)malloc(sizeof(*engine));
+    if (engine == NULL) {
+        pl_softai_neuro_mlp_destroy(mlp);
+        return NULL;
+    }
+    engine->mlp = mlp;
+    return engine;
+}
