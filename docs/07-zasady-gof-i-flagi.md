@@ -72,3 +72,7 @@ PR / commit jest OK tylko jeśli:
 ## Status
 
 Zasada obowiązuje w całym projekcie `neuro-network` od tej chwili.
+
+Ta sama konwencja obowiązuje w adapterze **trader-neuro**
+(`pl.softai.trader.neuro` — zob. `trader-neuro/docs/03-zasady-gof-i-flagi.md`):
+zero flip-flagów, tylko ewolucja przez GoF.
