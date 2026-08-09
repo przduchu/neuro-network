@@ -28,6 +28,7 @@ docs/                          # dokumentacja
 | [docs/11-roadmap.md](docs/11-roadmap.md) | Roadmap: layer → MLP → CUDA → … |
 | [docs/12-gpu-auto-detect.md](docs/12-gpu-auto-detect.md) | Auto-detekcja GPU (CMake + runtime) |
 | [docs/13-engine-abi.md](docs/13-engine-abi.md) | **Facade ABI** dla adapterów zewnętrznych |
+| [docs/14-release-v1.md](docs/14-release-v1.md) | Release v1.0 (lekki silnik) |
 
 ## Założenia
 

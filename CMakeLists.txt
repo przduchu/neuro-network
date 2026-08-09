@@ -113,6 +113,8 @@ nn_add_test(test_mlp_train_command
     ${NN_TEST_DIR}/pl/softai/neuro/mlp/test_mlp_train_command.c)
 nn_add_test(test_engine_abi
     ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_abi.c)
+nn_add_test(test_engine_light_topology
+    ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_light_topology.c)
 nn_add_test(test_weights_roundtrip
     ${NN_TEST_DIR}/pl/softai/neuro/serialize/test_weights_roundtrip.c)
 nn_add_test(test_dot_neon

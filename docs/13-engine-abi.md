@@ -17,7 +17,8 @@
 | `engine_save` / `engine_load` | Wagi (format V2) |
 | `engine_input_dim` / `engine_output_dim` | Wymiary |
 
-Header: `src/main/pl/softai/neuro/engine/engine.h`
+Header: `src/main/pl/softai/neuro/engine/engine.h`  
+ABI version: `pl_softai_neuro_engine_abi_version()` → **1.0.0**
 
 ## Biblioteka współdzielona
 

@@ -20,6 +20,10 @@ int main(void)
         x[i] = 0.1f * (float)(i + 1);
     }
 
+    pl_softai_neuro_test_expect(
+        "abi version",
+        pl_softai_neuro_engine_abi_version() != NULL);
+
     engine = pl_softai_neuro_engine_create(sizes, 3, 11U);
     pl_softai_neuro_test_expect("create", engine != NULL);
     if (engine == NULL) {

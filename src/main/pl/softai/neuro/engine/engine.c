@@ -8,6 +8,11 @@ struct pl_softai_neuro_engine {
     pl_softai_neuro_mlp *mlp;
 };
 
+const char *pl_softai_neuro_engine_abi_version(void)
+{
+    return PL_SOFTAI_NEURO_ENGINE_ABI_VERSION;
+}
+
 pl_softai_neuro_engine *pl_softai_neuro_engine_create(
     const size_t *sizes,
     size_t size_count,

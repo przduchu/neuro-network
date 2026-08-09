@@ -3,6 +3,8 @@
 
 #include <stddef.h>
 
+#include <pl/softai/neuro/engine/engine_version.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -12,9 +14,13 @@ extern "C" {
  * Contract for external adapters: float vectors only — no ticker/domain types.
  *
  * Package: pl.softai.neuro.engine
+ * ABI: PL_SOFTAI_NEURO_ENGINE_ABI_VERSION (see engine_version.h)
  * See docs/13-engine-abi.md
  */
 typedef struct pl_softai_neuro_engine pl_softai_neuro_engine;
+
+/** Returns static ABI version string (e.g. "1.0.0"). */
+const char *pl_softai_neuro_engine_abi_version(void);
 
 /**
  * Factory Method: sigmoid MLP with given layer sizes.
