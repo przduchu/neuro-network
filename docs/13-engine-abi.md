@@ -46,4 +46,4 @@ Wyście `1` + sigmoid → wartość w (0,1). Znaczenie (np. P) nadaje wyłączni
 | Facade | `engine.*` |
 | Factory Method | `engine_create` → MLP sigmoid |
 | Command / Template Method | `train_sgd` → MLP train |
-| Adapter (poza tym repo) | `trader-neuro` mapuje domenę ↔ float[] |
+| Adapter (poza tym repo) | [`trader-neuro`](https://github.com/przduchu/trader-neuro) mapuje domenę ↔ float[] |
