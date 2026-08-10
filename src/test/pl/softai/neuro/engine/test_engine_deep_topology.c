@@ -19,9 +19,9 @@ int main(void)
     const char *tmp = "test_deep_topology_weights.bin";
 
     pl_softai_neuro_test_expect(
-        "abi 1.2+",
+        "abi 1.3+",
         pl_softai_neuro_engine_abi_version() != NULL
-            && strncmp(pl_softai_neuro_engine_abi_version(), "1.2", 3) == 0);
+            && strncmp(pl_softai_neuro_engine_abi_version(), "1.3", 3) == 0);
 
     for (i = 0; i < 18; ++i) {
         x[i] = 0.04f * (float)(i + 1);
