@@ -29,6 +29,7 @@ set(NN_CORE_SOURCES
     ${NN_MAIN_DIR}/pl/softai/neuro/layer/layer_compute_factory.c
     ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp.c
     ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp_train_sgd.c
+    ${NN_MAIN_DIR}/pl/softai/neuro/mlp/mlp_train_sgd_momentum.c
     ${NN_MAIN_DIR}/pl/softai/neuro/engine/engine.c
     ${NN_MAIN_DIR}/pl/softai/neuro/serialize/weights.c
     ${NN_MAIN_DIR}/pl/softai/neuro/cpu/dot_scalar.c
@@ -115,6 +116,10 @@ nn_add_test(test_engine_abi
     ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_abi.c)
 nn_add_test(test_engine_light_topology
     ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_light_topology.c)
+nn_add_test(test_engine_deep_topology
+    ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_deep_topology.c)
+nn_add_test(test_engine_momentum
+    ${NN_TEST_DIR}/pl/softai/neuro/engine/test_engine_momentum.c)
 nn_add_test(test_weights_roundtrip
     ${NN_TEST_DIR}/pl/softai/neuro/serialize/test_weights_roundtrip.c)
 nn_add_test(test_dot_neon

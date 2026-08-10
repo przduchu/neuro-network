@@ -2,6 +2,7 @@
 
 #include <pl/softai/neuro/engine/engine.h>
 #include <pl/softai/neuro/mlp/mlp.h>
+#include <pl/softai/neuro/mlp/mlp_momentum.h>
 #include <pl/softai/neuro/serialize/weights.h>
 
 struct pl_softai_neuro_engine {
@@ -126,6 +127,45 @@ int pl_softai_neuro_engine_train_sgd_batch(
         }
     }
     return 0;
+}
+
+pl_softai_neuro_momentum_state *pl_softai_neuro_engine_momentum_state_create(
+    const pl_softai_neuro_engine *engine)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return NULL;
+    }
+    return pl_softai_neuro_momentum_state_create(engine->mlp);
+}
+
+void pl_softai_neuro_engine_momentum_state_destroy(
+    pl_softai_neuro_momentum_state *state)
+{
+    pl_softai_neuro_momentum_state_destroy(state);
+}
+
+int pl_softai_neuro_engine_train_sgd_momentum(
+    pl_softai_neuro_engine *engine,
+    pl_softai_neuro_momentum_state *state,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float momentum)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_train_sgd_momentum(
+        engine->mlp,
+        state,
+        x,
+        x_count,
+        targets,
+        target_count,
+        learning_rate,
+        momentum);
 }
 
 int pl_softai_neuro_engine_save(
