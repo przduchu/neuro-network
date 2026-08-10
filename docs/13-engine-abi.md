@@ -15,13 +15,17 @@
 |---------|------|
 | `engine_create(sizes, n, seed)` | Factory: sigmoid MLP `[in, h…, out]` |
 | `engine_forward(e, x, n, y, m)` | Inferencja |
-| `engine_train_sgd(e, x, n, t, m, η)` | Jeden krok uczenia |
+| `engine_train_sgd(e, x, n, t, m, η)` | Jeden krok SGD |
 | `engine_train_sgd_batch(e, X, N, in, T, out, η)` | Batch SGD (row-major) |
+| `engine_momentum_state_create` / `destroy` | Factory: bufor prędkości momentum |
+| `engine_train_sgd_momentum(e, state, …, η, μ)` | Osobny Command: momentum-SGD |
 | `engine_save` / `engine_load` | Wagi (format V2) |
 | `engine_input_dim` / `engine_output_dim` | Wymiary |
 
+Plain SGD i momentum to **dwa Commandy** (GoF) — adapter wybiera API, bez flip-flag.
+
 Header: `src/main/pl/softai/neuro/engine/engine.h`  
-ABI version: `pl_softai_neuro_engine_abi_version()` → **1.1.0**
+ABI version: `pl_softai_neuro_engine_abi_version()` → **1.2.0**
 
 ## Biblioteka współdzielona
 
@@ -48,6 +52,6 @@ Wyście `1` + sigmoid → wartość w (0,1). Znaczenie (np. P) nadaje wyłączni
 | Wzorzec | Gdzie |
 |---------|--------|
 | Facade | `engine.*` |
-| Factory Method | `engine_create` → MLP sigmoid |
-| Command / Template Method | `train_sgd` → MLP train |
+| Factory Method | `engine_create` → MLP sigmoid; `momentum_state_create` |
+| Command / Template Method | `train_sgd` / `train_sgd_momentum` → MLP train |
 | Adapter (poza tym repo) | [`trader-neuro`](https://github.com/przduchu/trader-neuro) mapuje domenę ↔ float[] |
