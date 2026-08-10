@@ -73,6 +73,32 @@ int pl_softai_neuro_engine_train_sgd_batch(
     size_t output_dim,
     float learning_rate);
 
+/**
+ * Momentum SGD velocity buffer (Factory Method). Must match engine topology.
+ * Separate type from plain train_sgd — adapters choose which Command to call.
+ */
+typedef struct pl_softai_neuro_momentum_state pl_softai_neuro_momentum_state;
+
+pl_softai_neuro_momentum_state *pl_softai_neuro_engine_momentum_state_create(
+    const pl_softai_neuro_engine *engine);
+
+void pl_softai_neuro_engine_momentum_state_destroy(
+    pl_softai_neuro_momentum_state *state);
+
+/**
+ * One classical momentum-SGD step: v ← μ·v + η·grad; w ← w + v.
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_train_sgd_momentum(
+    pl_softai_neuro_engine *engine,
+    pl_softai_neuro_momentum_state *state,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float momentum);
+
 int pl_softai_neuro_engine_save(
     const pl_softai_neuro_engine *engine,
     const char *path);

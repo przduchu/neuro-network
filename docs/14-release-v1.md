@@ -15,3 +15,5 @@
 
 - `test_engine_abi`
 - `test_engine_light_topology` (kształt 18→16→1 bez domeny)
+- `test_engine_deep_topology` (kształt 18→32→16→1 bez domeny) — ABI 1.2+
+- `test_engine_momentum` (Command momentum-SGD) — ABI 1.2+
