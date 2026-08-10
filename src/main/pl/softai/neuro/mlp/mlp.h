@@ -69,6 +69,24 @@ int pl_softai_neuro_mlp_forward(
     size_t output_capacity);
 
 /**
+ * Width of the LAST hidden layer (the learned representation consumers may
+ * read via forward_hidden). 0 when the net has no hidden layer.
+ */
+size_t pl_softai_neuro_mlp_hidden_count(const pl_softai_neuro_mlp *mlp);
+
+/**
+ * Forward, then copy the LAST hidden layer activations into out.
+ * out_capacity must be >= hidden_count. Fails when there is no hidden layer.
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_mlp_forward_hidden(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    float *out,
+    size_t out_capacity);
+
+/**
  * Convenience: build SGD train Command and execute (see mlp_train.h).
  */
 int pl_softai_neuro_mlp_train_sgd(
@@ -78,6 +96,20 @@ int pl_softai_neuro_mlp_train_sgd(
     const float *targets,
     size_t target_count,
     float learning_rate);
+
+/**
+ * Convenience: build weighted-SGD train Command and execute
+ * (see mlp_train_weighted.h). weight scales this example's gradient:
+ * 1.0 == plain SGD, 0.0 == no-op success, negative == error.
+ */
+int pl_softai_neuro_mlp_train_sgd_weighted(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight);
 
 #ifdef __cplusplus
 }

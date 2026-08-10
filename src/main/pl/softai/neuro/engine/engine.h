@@ -60,6 +60,41 @@ int pl_softai_neuro_engine_train_sgd(
     float learning_rate);
 
 /**
+ * Width of the last hidden layer (embedding dim for forward_embed).
+ * 0 when the net has no hidden layer. (ABI 1.3+)
+ */
+size_t pl_softai_neuro_engine_hidden_dim(const pl_softai_neuro_engine *engine);
+
+/**
+ * Forward, then copy the last hidden layer activations (the learned
+ * representation) into out[hidden_dim]. Consumers may use it as an embedding
+ * for similarity grouping of inputs; the engine stays domain-free.
+ * Fails when the net has no hidden layer or out_capacity < hidden_dim.
+ * Returns 0 on success. (ABI 1.3+)
+ */
+int pl_softai_neuro_engine_forward_embed(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    float *out,
+    size_t out_capacity);
+
+/**
+ * One weighted SGD train step — separate Command from plain train_sgd
+ * (per-example importance is an explicit contract, not a mode of SGD).
+ * weight: 1.0 == plain SGD, 0.0 == no-op success, < 0 == error.
+ * Returns 0 on success. (ABI 1.3+)
+ */
+int pl_softai_neuro_engine_train_sgd_weighted(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight);
+
+/**
  * Batch SGD: row-major x_batch[n_samples * input_dim], targets[n_samples * output_dim].
  * Facade over sequential train_sgd steps (Bridge point for future fused kernels).
  * Returns 0 on success.
