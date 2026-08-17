@@ -146,6 +146,13 @@ int pl_softai_neuro_mlp_train_bce(
     float learning_rate);
 
 /**
+ * Command: decoupled weight decay w <- w*(1-rate) on every connection
+ * weight (biases untouched). Compose after a train Command for an
+ * AdamW-style regularized step. rate: 0 no-op, [0,1) valid. ABI 1.5.
+ */
+int pl_softai_neuro_mlp_weight_decay(pl_softai_neuro_mlp *mlp, float rate);
+
+/**
  * Convenience: weighted BCE (Decorator, same weight contract as weighted
  * SGD: 1.0 plain, 0.0 no-op, negative error). ABI 1.4.
  */

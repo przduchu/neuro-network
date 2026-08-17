@@ -171,6 +171,16 @@ int pl_softai_neuro_engine_train_bce_weighted(
         weight);
 }
 
+int pl_softai_neuro_engine_weight_decay(
+    pl_softai_neuro_engine *engine,
+    float rate)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_weight_decay(engine->mlp, rate);
+}
+
 int pl_softai_neuro_engine_train_sgd_batch(
     pl_softai_neuro_engine *engine,
     const float *x_batch,

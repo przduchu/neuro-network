@@ -37,8 +37,8 @@ int main(void)
     size_t i;
     int epoch;
 
-    if (strcmp(pl_softai_neuro_engine_abi_version(), "1.4.0") != 0) {
-        fprintf(stderr, "FAIL: abi version %s != 1.4.0\n",
+    if (strcmp(pl_softai_neuro_engine_abi_version(), "1.5.0") != 0) {
+        fprintf(stderr, "FAIL: abi version %s != 1.5.0\n",
                 pl_softai_neuro_engine_abi_version());
         return 1;
     }

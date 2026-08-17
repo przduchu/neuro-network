@@ -119,6 +119,16 @@ int pl_softai_neuro_engine_train_bce(
     float learning_rate);
 
 /**
+ * Decoupled weight decay (ABI 1.5): shrink every connection weight by
+ * w <- w*(1-rate); biases untouched. Separate Command — compose after any
+ * train step for an L2-regularized update (rate = learning_rate * lambda).
+ * rate: 0.0 no-op success, [0,1) valid, otherwise error. Returns 0 on success.
+ */
+int pl_softai_neuro_engine_weight_decay(
+    pl_softai_neuro_engine *engine,
+    float rate);
+
+/**
  * One weighted BCE train step (ABI 1.4) — Decorator over train_bce with the
  * weighted-SGD weight contract: 1.0 plain, 0.0 no-op success, < 0 error.
  * Returns 0 on success.
