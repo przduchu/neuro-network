@@ -24,8 +24,8 @@ int main(void)
         "abi version",
         pl_softai_neuro_engine_abi_version() != NULL);
     pl_softai_neuro_test_expect(
-        "abi 1.4.0",
-        strcmp(pl_softai_neuro_engine_abi_version(), "1.4.0") == 0);
+        "abi 1.5.0",
+        strcmp(pl_softai_neuro_engine_abi_version(), "1.5.0") == 0);
 
     engine = pl_softai_neuro_engine_create(sizes, 3, 11U);
     pl_softai_neuro_test_expect("create", engine != NULL);
