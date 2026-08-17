@@ -14,19 +14,13 @@ const char *pl_softai_neuro_engine_abi_version(void)
     return PL_SOFTAI_NEURO_ENGINE_ABI_VERSION;
 }
 
-pl_softai_neuro_engine *pl_softai_neuro_engine_create(
-    const size_t *sizes,
-    size_t size_count,
-    unsigned seed)
+static pl_softai_neuro_engine *engine_wrap_mlp(pl_softai_neuro_mlp *mlp)
 {
     pl_softai_neuro_engine *engine;
-    pl_softai_neuro_mlp *mlp;
 
-    mlp = pl_softai_neuro_mlp_create_sigmoid(sizes, size_count, seed);
     if (mlp == NULL) {
         return NULL;
     }
-
     engine = (pl_softai_neuro_engine *)malloc(sizeof(*engine));
     if (engine == NULL) {
         pl_softai_neuro_mlp_destroy(mlp);
@@ -34,6 +28,24 @@ pl_softai_neuro_engine *pl_softai_neuro_engine_create(
     }
     engine->mlp = mlp;
     return engine;
+}
+
+pl_softai_neuro_engine *pl_softai_neuro_engine_create(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    return engine_wrap_mlp(
+        pl_softai_neuro_mlp_create_sigmoid(sizes, size_count, seed));
+}
+
+pl_softai_neuro_engine *pl_softai_neuro_engine_create_relu(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    return engine_wrap_mlp(
+        pl_softai_neuro_mlp_create_relu_sigmoid(sizes, size_count, seed));
 }
 
 void pl_softai_neuro_engine_destroy(pl_softai_neuro_engine *engine)
@@ -125,6 +137,38 @@ int pl_softai_neuro_engine_train_sgd_weighted(
     }
     return pl_softai_neuro_mlp_train_sgd_weighted(
         engine->mlp, x, x_count, targets, target_count, learning_rate, weight);
+}
+
+int pl_softai_neuro_engine_train_bce(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_train_bce(
+        engine->mlp, x, x_count, targets, target_count, learning_rate);
+}
+
+int pl_softai_neuro_engine_train_bce_weighted(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight)
+{
+    if (engine == NULL || engine->mlp == NULL) {
+        return 1;
+    }
+    return pl_softai_neuro_mlp_train_bce_weighted(
+        engine->mlp, x, x_count, targets, target_count, learning_rate,
+        weight);
 }
 
 int pl_softai_neuro_engine_train_sgd_batch(
