@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <pl/softai/neuro/engine/engine.h>
@@ -19,9 +20,10 @@ int main(void)
     const char *tmp = "test_deep_topology_weights.bin";
 
     pl_softai_neuro_test_expect(
-        "abi 1.3+",
+        "abi 1.3+ (semver minor >= 3)",
         pl_softai_neuro_engine_abi_version() != NULL
-            && strncmp(pl_softai_neuro_engine_abi_version(), "1.3", 3) == 0);
+            && strncmp(pl_softai_neuro_engine_abi_version(), "1.", 2) == 0
+            && atoi(pl_softai_neuro_engine_abi_version() + 2) >= 3);
 
     for (i = 0; i < 18; ++i) {
         x[i] = 0.04f * (float)(i + 1);

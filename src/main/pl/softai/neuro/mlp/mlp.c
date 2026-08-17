@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -24,19 +25,31 @@ static float lcg_weight(unsigned *state)
     return ((float)(lcg_next(state) & 0xFFFFU) / 65535.0f) - 0.5f;
 }
 
-pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
+/**
+ * Generalized creator: per-layer Activation Strategy factories and per-layer
+ * uniform init limits (weights/biases ~ Uniform(-limit, limit)).
+ * weight_limits NULL → legacy Uniform(-0.5, 0.5) on every layer (bit-exact
+ * with the historical LCG sequence, so old factories stay reproducible).
+ */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_layered(
     const size_t *sizes,
     size_t size_count,
     unsigned seed,
-    pl_softai_neuro_neuron_factory_fn neuron_factory,
+    const pl_softai_neuro_neuron_factory_fn *factories,
+    const float *weight_limits,
     const pl_softai_neuro_layer_compute *compute)
 {
     pl_softai_neuro_mlp *mlp;
     size_t li;
     unsigned rng = (seed == 0U) ? 1U : seed;
 
-    if (sizes == NULL || size_count < 2U || neuron_factory == NULL) {
+    if (sizes == NULL || size_count < 2U || factories == NULL) {
         return NULL;
+    }
+    for (li = 0; li + 1U < size_count; ++li) {
+        if (factories[li] == NULL) {
+            return NULL;
+        }
     }
     for (li = 0; li < size_count; ++li) {
         if (sizes[li] == 0U) {
@@ -73,6 +86,10 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
         size_t in = sizes[li];
         size_t out = sizes[li + 1U];
         size_t n;
+        /* scale 1.0 reproduces the historical Uniform(-0.5, 0.5) exactly */
+        float scale = (weight_limits == NULL)
+            ? 1.0f
+            : (weight_limits[li] / 0.5f);
         float *weights = (float *)malloc(out * in * sizeof(float));
         float *biases = (float *)malloc(out * sizeof(float));
         if (weights == NULL || biases == NULL) {
@@ -82,13 +99,13 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
             return NULL;
         }
         for (n = 0; n < out * in; ++n) {
-            weights[n] = lcg_weight(&rng);
+            weights[n] = lcg_weight(&rng) * scale;
         }
         for (n = 0; n < out; ++n) {
-            biases[n] = lcg_weight(&rng);
+            biases[n] = lcg_weight(&rng) * scale;
         }
         mlp->layers[li] = pl_softai_neuro_layer_create_dense_with_compute(
-            in, out, weights, biases, neuron_factory, compute);
+            in, out, weights, biases, factories[li], compute);
         free(weights);
         free(biases);
         if (mlp->layers[li] == NULL) {
@@ -97,6 +114,77 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
         }
     }
 
+    return mlp;
+}
+
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed,
+    pl_softai_neuro_neuron_factory_fn neuron_factory,
+    const pl_softai_neuro_layer_compute *compute)
+{
+    pl_softai_neuro_neuron_factory_fn *factories;
+    pl_softai_neuro_mlp *mlp;
+    size_t li;
+
+    if (sizes == NULL || size_count < 2U || neuron_factory == NULL) {
+        return NULL;
+    }
+    factories = (pl_softai_neuro_neuron_factory_fn *)calloc(
+        size_count - 1U, sizeof(*factories));
+    if (factories == NULL) {
+        return NULL;
+    }
+    for (li = 0; li + 1U < size_count; ++li) {
+        factories[li] = neuron_factory;
+    }
+    mlp = pl_softai_neuro_mlp_create_layered(
+        sizes, size_count, seed, factories, NULL, compute);
+    free(factories);
+    return mlp;
+}
+
+/**
+ * Factory Method: hidden ReLU + sigmoid output, He-uniform init on hidden
+ * layers (limit sqrt(6/fan_in)) and Xavier-uniform on the sigmoid output
+ * (limit sqrt(6/(fan_in+fan_out))) — the ABI 1.4 classifier recipe.
+ */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_relu_sigmoid(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed)
+{
+    pl_softai_neuro_neuron_factory_fn *factories;
+    float *limits;
+    pl_softai_neuro_mlp *mlp;
+    size_t li;
+
+    if (sizes == NULL || size_count < 2U) {
+        return NULL;
+    }
+    factories = (pl_softai_neuro_neuron_factory_fn *)calloc(
+        size_count - 1U, sizeof(*factories));
+    limits = (float *)calloc(size_count - 1U, sizeof(*limits));
+    if (factories == NULL || limits == NULL) {
+        free(factories);
+        free(limits);
+        return NULL;
+    }
+    for (li = 0; li + 1U < size_count; ++li) {
+        float fan_in = (float)sizes[li];
+        if (li + 2U == size_count) {
+            factories[li] = pl_softai_neuro_neuron_create_sigmoid;
+            limits[li] = sqrtf(6.0f / (fan_in + (float)sizes[li + 1U]));
+        } else {
+            factories[li] = pl_softai_neuro_neuron_create_relu;
+            limits[li] = sqrtf(6.0f / fan_in);
+        }
+    }
+    mlp = pl_softai_neuro_mlp_create_layered(
+        sizes, size_count, seed, factories, limits, NULL);
+    free(factories);
+    free(limits);
     return mlp;
 }
 

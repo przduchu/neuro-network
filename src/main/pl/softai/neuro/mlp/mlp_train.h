@@ -37,6 +37,19 @@ pl_softai_neuro_mlp_train_command pl_softai_neuro_mlp_train_command_sgd(
     size_t target_count,
     float learning_rate);
 
+/**
+ * Factory Method: BCE backprop Command (online, single sample). ABI 1.4.
+ * Same skeleton as SGD; output delta is (target - y) — valid for a sigmoid
+ * output layer where the activation derivative cancels analytically.
+ */
+pl_softai_neuro_mlp_train_command pl_softai_neuro_mlp_train_command_bce(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate);
+
 #ifdef __cplusplus
 }
 #endif
