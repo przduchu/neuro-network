@@ -65,7 +65,7 @@ Plain SGD, momentum, weighted i BCE to **osobne Commandy** (GoF) — adapter wyb
   Sieć `[in, out]` bez warstwy ukrytej: `hidden_dim=0`, `forward_embed` = błąd.
 
 Header: `src/main/pl/softai/neuro/engine/engine.h`  
-ABI version: `pl_softai_neuro_engine_abi_version()` → **1.3.0**
+ABI version: `pl_softai_neuro_engine_abi_version()` → **1.5.0**
 
 ## Biblioteka współdzielona
 
