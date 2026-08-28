@@ -31,6 +31,16 @@ pl_softai_neuro_engine *pl_softai_neuro_engine_create(
     size_t size_count,
     unsigned seed);
 
+/**
+ * Factory Method (ABI 1.4): hidden ReLU + sigmoid output classifier MLP,
+ * He-uniform init on hidden layers, Xavier-uniform on the output. Same
+ * float-vector contract; pair with train_bce* for probability targets.
+ */
+pl_softai_neuro_engine *pl_softai_neuro_engine_create_relu(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed);
+
 void pl_softai_neuro_engine_destroy(pl_softai_neuro_engine *engine);
 
 size_t pl_softai_neuro_engine_input_dim(const pl_softai_neuro_engine *engine);
@@ -86,6 +96,44 @@ int pl_softai_neuro_engine_forward_embed(
  * Returns 0 on success. (ABI 1.3+)
  */
 int pl_softai_neuro_engine_train_sgd_weighted(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight);
+
+/**
+ * One BCE train step (ABI 1.4). Contract: sigmoid output layer, targets in
+ * [0,1]. Output delta is (t - y) — saturation-free, better-calibrated P
+ * than squared error. Separate Command from train_sgd (no loss flip-flag).
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_train_bce(
+    pl_softai_neuro_engine *engine,
+    const float *x,
+    size_t x_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate);
+
+/**
+ * Decoupled weight decay (ABI 1.5): shrink every connection weight by
+ * w <- w*(1-rate); biases untouched. Separate Command — compose after any
+ * train step for an L2-regularized update (rate = learning_rate * lambda).
+ * rate: 0.0 no-op success, [0,1) valid, otherwise error. Returns 0 on success.
+ */
+int pl_softai_neuro_engine_weight_decay(
+    pl_softai_neuro_engine *engine,
+    float rate);
+
+/**
+ * One weighted BCE train step (ABI 1.4) — Decorator over train_bce with the
+ * weighted-SGD weight contract: 1.0 plain, 0.0 no-op success, < 0 error.
+ * Returns 0 on success.
+ */
+int pl_softai_neuro_engine_train_bce_weighted(
     pl_softai_neuro_engine *engine,
     const float *x,
     size_t x_count,

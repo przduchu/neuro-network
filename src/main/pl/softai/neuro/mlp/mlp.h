@@ -44,6 +44,28 @@ pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_relu(
     unsigned seed);
 
 /**
+ * Generalized Factory Method: per-layer Activation Strategy factories
+ * (size_count-1 entries) and optional per-layer uniform init limits
+ * (weights/biases ~ Uniform(-limit, limit); NULL → legacy Uniform(-0.5,0.5)).
+ */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_layered(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed,
+    const pl_softai_neuro_neuron_factory_fn *factories,
+    const float *weight_limits,
+    const pl_softai_neuro_layer_compute *compute);
+
+/**
+ * ABI 1.4 classifier recipe: hidden ReLU (He-uniform init) + sigmoid output
+ * (Xavier-uniform init). Pair with the BCE train Command for P-style targets.
+ */
+pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_relu_sigmoid(
+    const size_t *sizes,
+    size_t size_count,
+    unsigned seed);
+
+/**
  * Abstract Factory composition: Activation Factory Method + layer compute auto.
  */
 pl_softai_neuro_mlp *pl_softai_neuro_mlp_create_auto(
@@ -103,6 +125,38 @@ int pl_softai_neuro_mlp_train_sgd(
  * 1.0 == plain SGD, 0.0 == no-op success, negative == error.
  */
 int pl_softai_neuro_mlp_train_sgd_weighted(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight);
+
+/**
+ * Convenience: build BCE train Command and execute (see mlp_train.h).
+ * Contract: sigmoid output layer, targets in [0,1]. ABI 1.4.
+ */
+int pl_softai_neuro_mlp_train_bce(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate);
+
+/**
+ * Command: decoupled weight decay w <- w*(1-rate) on every connection
+ * weight (biases untouched). Compose after a train Command for an
+ * AdamW-style regularized step. rate: 0 no-op, [0,1) valid. ABI 1.5.
+ */
+int pl_softai_neuro_mlp_weight_decay(pl_softai_neuro_mlp *mlp, float rate);
+
+/**
+ * Convenience: weighted BCE (Decorator, same weight contract as weighted
+ * SGD: 1.0 plain, 0.0 no-op, negative error). ABI 1.4.
+ */
+int pl_softai_neuro_mlp_train_bce_weighted(
     pl_softai_neuro_mlp *mlp,
     const float *inputs,
     size_t input_count,

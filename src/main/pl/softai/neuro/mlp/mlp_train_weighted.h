@@ -41,6 +41,20 @@ pl_softai_neuro_mlp_train_command_sgd_weighted(
     float learning_rate,
     float weight);
 
+/**
+ * Factory Method: weighted BCE Command (Decorator over the BCE Command,
+ * same linear-in-learning-rate weighting contract). ABI 1.4.
+ */
+pl_softai_neuro_mlp_train_weighted_command
+pl_softai_neuro_mlp_train_command_bce_weighted(
+    pl_softai_neuro_mlp *mlp,
+    const float *inputs,
+    size_t input_count,
+    const float *targets,
+    size_t target_count,
+    float learning_rate,
+    float weight);
+
 #ifdef __cplusplus
 }
 #endif
