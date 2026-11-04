@@ -139,7 +139,7 @@ static pl_softai_neuro_mlp *load_v2(FILE *fp)
     size_t i;
     size_t li;
     pl_softai_neuro_mlp *mlp;
-    pl_softai_neuro_neuron_factory_fn first_factory = NULL;
+    pl_softai_neuro_neuron_factory_fn *factories = NULL;
 
     if (fscanf(fp, "%zu", &size_count) != 1 || size_count < 2U) {
         return NULL;
@@ -172,18 +172,22 @@ static pl_softai_neuro_mlp *load_v2(FILE *fp)
         }
     }
 
-    /* Homogeneous MLP Factory: all layers share first activation id when equal;
-     * otherwise build layer-by-layer (still Factory Methods, no mode enum). */
-    first_factory = pl_softai_neuro_neuron_factory_for_activation_id(act_ids[0]);
-    for (li = 1; li < size_count - 1U; ++li) {
-        if (strcmp(act_ids[li], act_ids[0]) != 0) {
-            /* Mixed activations: create empty-sized scaffold via first, then
-             * rebuild is complex — reject for now (homogeneous networks). */
-            goto fail_alloc;
-        }
+    /* Factory Method per layer: V2 stores one activation id per layer, so a
+     * mixed network (e.g. create_relu_sigmoid: relu hidden + sigmoid output,
+     * ABI 1.4) is rebuilt layer-by-layer through the same factories that
+     * created it (issue #4: load used to reject what save had written). */
+    factories = (pl_softai_neuro_neuron_factory_fn *)calloc(
+        size_count - 1U, sizeof(*factories));
+    if (factories == NULL) {
+        goto fail_alloc;
     }
-
-    mlp = pl_softai_neuro_mlp_create(sizes, size_count, 1U, first_factory, NULL);
+    for (li = 0; li < size_count - 1U; ++li) {
+        factories[li] = pl_softai_neuro_neuron_factory_for_activation_id(act_ids[li]);
+    }
+    mlp = pl_softai_neuro_mlp_create_layered(
+        sizes, size_count, 1U, factories, NULL, NULL);
+    free(factories);
+    factories = NULL;
     if (mlp == NULL) {
         goto fail_alloc;
     }
