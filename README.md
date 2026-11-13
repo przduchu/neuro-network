@@ -47,6 +47,28 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## Konsument: `trader-neuro`
+
+Ten silnik jest biblioteką — decyzje, nazwy cech i rynek są **poza nim**. Konsumentem jest
+[`trader-neuro`](../trader-neuro), który owija C Facade `pl_softai_neuro_engine_*` adapterem ctypes.
+
+⛔ **Zależność jest jednokierunkowa:** `trader-neuro` → `neuro-network` **tak**;
+`neuro-network` → `trader-neuro` albo → `trader-core` **nigdy**. Ten projekt wie tylko o `float[]`,
+wagach i MLP — i to jest cecha, nie brak.
+
+**ABI: 1.5.0** (`pl_softai_neuro_engine_abi_version()`); wersję pilnuje test
+`src/test/.../engine/test_engine_relu_bce.c`, więc rozjazd z konsumentem jest czerwony, nie cichy.
+Kontrakt: [docs/13-engine-abi.md](docs/13-engine-abi.md), wydanie: [docs/14-release-v1.md](docs/14-release-v1.md).
+
+## CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) — `cmake` + `ctest` na każdym push i PR
+(`ubuntu-latest`).
+
+⚠️ `test_dot_neon` jest **pomijany na runnerach nie-ARM** (#3) — NEON nie istnieje na x86, więc jego
+„zielone" na CI nie jest dowodem, że ścieżka NEON działa. Dowód daje wyłącznie przebieg na ARM
+(lokalnie na Macu).
+
 ## Status
 
 Roadmap domknięty na CPU: neuron → layer → **MLP/backprop** → serialize → aktywacje → **CLI** → **NEON** → **GPU stub/CUDA**.  
