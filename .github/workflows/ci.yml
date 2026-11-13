@@ -17,3 +17,63 @@ jobs:
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build -j "$(nproc)"
           ctest --test-dir build --output-on-failure
+
+  # ====================================================================================
+  # [core#1978-rodzina] STATYCZNA: cppcheck. Analizuje KOD BEZ URUCHAMIANIA, więc łapie klasy,
+  # których ctest nie dotyka: ścieżki bez testu, niezainicjalizowane pola, martwe warunki.
+  #
+  # ZMIERZONE PRZED WPIĘCIEM (13.11.2026, cppcheck na `src/`): **0 trafień** przy
+  # `--enable=warning,performance,portability`. Bramka wchodzi więc na zero — czerwień będzie
+  # znaczyła nową regresję, a nie zaległy dług. Dla porównania: w `trader-gateway` to samo
+  # polecenie na kodzie własnym dało 2 trafienia (naprawione tam w osobnym PR).
+  #
+  # `--error-exitcode=1` jest tu CAŁĄ bramką: bez niego cppcheck wypisuje uwagi i kończy zerem,
+  # czyli job byłby zielony przy każdej liczbie trafień (to ta sama pułapka co „bateria, która się
+  # kompiluje, ale nie uruchamia" z gw#49/#54).
+  cppcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - name: cppcheck (błędy, wydajność, przenośność)
+        run: |
+          cppcheck --enable=warning,performance,portability --inline-suppr \
+                   --suppress=missingIncludeSystem --suppress=missingInclude \
+                   --error-exitcode=1 --quiet src
+
+  # ====================================================================================
+  # [core#1978-rodzina] DYNAMICZNA: ta sama bateria pod ASan + UBSan.
+  #
+  # ⭐ PO CO, skoro `ctest` wyżej jest zielony: Release bez sanitizerów NIE WIDZI zapisu za koniec
+  # bufora, użycia po zwolnieniu ani przepełnienia znaku — testy przechodzą, a błąd objawia się
+  # u konsumenta (`trader-neuro` woła tę bibliotekę przez ctypes, więc uszkodzenie pamięci
+  # wywróciłoby PYTHONA, nie tę baterię, i diagnoza poszłaby w złą stronę).
+  #
+  # ZMIERZONE PRZED WPIĘCIEM (macOS/clang, ASan+UBSan): **24/24 testy zielone** — bramka wchodzi
+  # na czystym drzewie.
+  # DOWÓD, ŻE UMIE PAŚĆ (mutacja): wstrzyknięty `heap-buffer-overflow` w `test_neuron_activations.c`
+  # -> `ERROR: AddressSanitizer: heap-buffer-overflow`, ctest `0% tests passed`. Mutacja wycofana.
+  #
+  # ⚠️ `detect_leaks=0` ŚWIADOMIE: wycieki to osobna, dużo bardziej hałaśliwa klasa (atrapy testowe
+  # często „wyciekają" przy wyjściu z procesu). Włączenie ich wymaga własnego pomiaru i jest osobną
+  # decyzją — tu bramkujemy uszkodzenia pamięci i zachowania niezdefiniowane.
+  # ⚠️ Katalog MUSI nazywać się `build`: `test_cli_train_xor` i `test_cli_demo` szukają binarki pod
+  # `build/neuro_cli` na sztywno. Zmierzone: przy `-B build-asan` te dwa testy padają z
+  # „neuro_cli not found", co wygląda jak trafienie sanitizera, a jest złą ścieżką.
+  sanitizery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps
+        run: sudo apt-get update && sudo apt-get install -y cmake gcc g++
+      - name: Build + ctest pod ASan/UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=0
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          set -euo pipefail
+          FLAGI="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug \
+                -DCMAKE_C_FLAGS="$FLAGI" -DCMAKE_CXX_FLAGS="$FLAGI"
+          cmake --build build -j "$(nproc)"
+          ctest --test-dir build --output-on-failure
