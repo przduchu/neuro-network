@@ -62,8 +62,11 @@ Kontrakt: [docs/13-engine-abi.md](docs/13-engine-abi.md), wydanie: [docs/14-rele
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) — `cmake` + `ctest` na każdym push i PR
-(`ubuntu-latest`).
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) na `ubuntu-latest`, na push do `master`/`develop` i na PR:
+
+- `ctest` — `cmake` + `ctest`
+- `cppcheck` — `--enable=warning,performance,portability` na `src/`, `--error-exitcode=1`
+- `sanitizery` — ta sama bateria pod ASan + UBSan (`detect_leaks=0`; katalog buildu musi nazywać się `build`)
 
 ⚠️ `test_dot_neon` jest **pomijany na runnerach nie-ARM** (#3) — NEON nie istnieje na x86, więc jego
 „zielone" na CI nie jest dowodem, że ścieżka NEON działa. Dowód daje wyłącznie przebieg na ARM
