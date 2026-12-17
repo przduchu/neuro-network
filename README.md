@@ -2,6 +2,10 @@
 
 Prywatny projekt do budowy sieci neuronowych „od podstaw”: neuron → sieć → uczenie → rozbudowa.
 
+## Słowa kluczowe
+
+SoftAI, neuro-network, pl.softai.neuro, sieć neuronowa, sieci neuronowe, neural network, neural network from scratch, deep learning, machine learning, uczenie maszynowe, neuron, MLP, multilayer perceptron, backpropagation, propagacja wsteczna, trening, training, inferencja, inference, C, C++, assembler, NEON, CUDA, GPU, RTX, cmake, ctest, ABI, facade, from scratch, od zera, bez PyTorch, bez TensorFlow, bez cuDNN, bez autograd, no framework, gang of four, GoF.
+
 ## Layout
 
 ```text
